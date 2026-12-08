@@ -9,6 +9,9 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 
 from internships.models import Application, Company, Internship, Interview
+from roadmaps.content import ROADMAPS, calculate_roadmap_progress
+from roadmaps.models import RoadmapProgress
+from skillprofile.models import Skill
 
 from .forms import EmailAuthenticationForm, RegistrationForm
 from .models import Profile
@@ -57,8 +60,34 @@ def build_journey(current_stage):
     ]
 
 
-def _skill_set(text):
-    return {s.strip().lower() for s in str(text or "").split(",") if s.strip()}
+_SKILL_ALIASES = {
+    "html5": "html",
+    "css3": "css",
+    "js": "javascript",
+    "ts": "typescript",
+    "react.js": "react",
+    "reactjs": "react",
+    "vue.js": "vue",
+    "vuejs": "vue",
+    "node": "node.js",
+    "nodejs": "node.js",
+    "expressjs": "express",
+    "drf": "django rest framework",
+    "postgres": "postgresql",
+    "tailwind": "tailwind css",
+    "tailwindcss": "tailwind css",
+}
+
+
+def _normalize_skill(name):
+    cleaned = str(name or "").strip().lower()
+    return _SKILL_ALIASES.get(cleaned, cleaned)
+
+
+def _skill_set(values):
+    if isinstance(values, str):
+        values = values.split(",")
+    return {_normalize_skill(s) for s in values if str(s or "").strip()}
 
 
 def _match_percent(student_skills, internship_skills):
@@ -89,14 +118,15 @@ def student_context(user, profile):
         }
 
     # Recommendations: open internships the student hasn't applied to yet.
-    # Matching uses Profile.skills (comma-separated) if that field exists.
-    student_skills = _skill_set(getattr(profile, "skills", ""))
+    # Matching uses the student's Skill profile (and Profile.skills if present).
+    saved_skills = list(Skill.objects.filter(student=user).values_list("name", flat=True))
+    student_skills = _skill_set(saved_skills) | _skill_set(getattr(profile, "skills", ""))
     applied_ids = applications.values_list("internship_id", flat=True)
     open_internships = (
         Internship.objects.filter(status=Internship.Status.OPEN, company__is_approved=True)
         .exclude(id__in=applied_ids)
         .exclude(deadline__lt=today)
-        .select_related("company")[:20]
+        .select_related("company")[:100]
     )
     recommended = [
         {
@@ -112,6 +142,19 @@ def student_context(user, profile):
     ]
     recommended.sort(key=lambda r: (r["match"] is None, -(r["match"] or 0)))
 
+    selected_progress = RoadmapProgress.objects.filter(student=user, is_selected=True).first()
+    selected_roadmap = None
+    if selected_progress and selected_progress.roadmap_key in ROADMAPS:
+        roadmap = ROADMAPS[selected_progress.roadmap_key]
+        stats = calculate_roadmap_progress(roadmap, selected_progress.completed_stages)
+        selected_roadmap = {
+            "key": selected_progress.roadmap_key,
+            "title": roadmap["title"],
+            "completed_count": stats["core_done"],
+            "stage_count": stats["core_total"],
+            "percent": stats["percent"],
+        }
+
     return {
         "stats": [
             {"label": "Applications", "value": applications.count(), "hint": "Total submitted"},
@@ -120,6 +163,8 @@ def student_context(user, profile):
             {"label": "Interviews", "value": Interview.objects.filter(application__student=user, scheduled_at__gte=now).count(), "hint": "Upcoming"},
         ],
         "journey": journey,
+        "selected_roadmap": selected_roadmap,
+        "has_student_skills": bool(student_skills),
         "recommended": recommended[:5],
         "upcoming": [
             {

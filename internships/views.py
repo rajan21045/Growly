@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
+from roadmaps.content import recommend_roadmaps
 
 from .models import Application, Internship
 
@@ -126,6 +127,9 @@ def detail(request, pk):
             "nav_active": "internships",
             "internship": internship,
             "application": application,
+            "roadmap_recommendations": (
+                recommend_roadmaps(internship.skill_list) if role == "student" else []
+            ),
         },
     )
 

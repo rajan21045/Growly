@@ -1,0 +1,48 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Learning Roadmaps | Growly{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/roadmaps.css' %}">
+{% endblock %}
+
+{% block page %}
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">LEARN BY BUILDING</p>
+      <h1>Learning roadmaps</h1>
+      <p class="meta">Explore connected learning paths, click any topic for links and prerequisites, and track your progress.</p>
+    </div>
+  </header>
+
+  <section class="roadmap-grid" aria-label="Available learning roadmaps">
+    {% for item in roadmaps %}
+      <article class="card roadmap-card{% if item.key == roadmap_key %} is-active{% endif %}">
+        <div class="card-head">
+          <h2><a href="{% url 'roadmaps:detail' item.key %}">{{ item.title }}</a></h2>
+          {% if item.is_selected %}
+            <span class="status status-selected">Your roadmap</span>
+          {% elif item.key == roadmap_key %}
+            <span class="status">Viewing</span>
+          {% endif %}
+        </div>
+        <p>{{ item.summary }}</p>
+        <p class="meta">{{ item.core_done }} of {{ item.core_total }} core milestones complete ({{ item.percent }}%)</p>
+        <progress class="bar" value="{{ item.percent }}" max="100" aria-label="{{ item.title }} progress">{{ item.percent }}%</progress>
+        <div class="roadmap-actions">
+          <a class="btn btn-ghost" href="{% url 'roadmaps:detail' item.key %}">Open visual map</a>
+          {% if not item.is_selected %}
+            <form method="post" action="{% url 'roadmaps:select' %}">
+              {% csrf_token %}
+              <input type="hidden" name="roadmap_key" value="{{ item.key }}">
+              <button class="btn btn-primary" type="submit">Choose roadmap</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  {% include "roadmaps/_visual_roadmap.html" %}
+{% endblock %}

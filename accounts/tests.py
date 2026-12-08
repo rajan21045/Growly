@@ -2,6 +2,9 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from internships.models import Company, Internship
+from skillprofile.models import Skill
+
 from .models import Profile
 
 
@@ -79,3 +82,63 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Administrator account")
+
+
+class DashboardSkillMatchTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.student = user_model.objects.create_user(
+            username="student@example.com",
+            email="student@example.com",
+            password="Bright-River-47!",
+        )
+        Profile.objects.create(user=self.student, role=Profile.Role.STUDENT)
+
+        company_user = user_model.objects.create_user(
+            username="company@example.com",
+            email="company@example.com",
+            password="Bright-River-47!",
+        )
+        Profile.objects.create(user=company_user, role=Profile.Role.COMPANY)
+        self.company = Company.objects.create(
+            owner=company_user, name="Growly Labs", is_approved=True
+        )
+
+    def test_dashboard_prompts_for_skills_when_skill_profile_empty(self):
+        Internship.objects.create(
+            company=self.company,
+            title="Frontend Intern",
+            skills="HTML, CSS, JavaScript",
+        )
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("accounts:dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Add skills to see match %")
+        self.assertNotContains(response, "% match")
+
+    def test_dashboard_matches_and_sorts_internships_using_skill_profile(self):
+        low_match = Internship.objects.create(
+            company=self.company,
+            title="Backend Intern",
+            skills="Python, Django, PostgreSQL, Docker",
+        )
+        high_match = Internship.objects.create(
+            company=self.company,
+            title="Frontend Intern",
+            skills="HTML, CSS, JavaScript",
+        )
+
+        Skill.objects.create(student=self.student, name="HTML5")
+        Skill.objects.create(student=self.student, name="JS")
+        Skill.objects.create(student=self.student, name="Python")
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("accounts:dashboard"))
+        self.assertEqual(response.status_code, 200)
+
+        recommended = response.context["recommended"]
+        self.assertEqual([item["id"] for item in recommended], [high_match.id, low_match.id])
+        self.assertEqual(recommended[0]["match"], 67)
+        self.assertEqual(recommended[1]["match"], 25)
+        self.assertContains(response, "67% match")
+        self.assertContains(response, "25% match")

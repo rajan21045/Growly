@@ -1,0 +1,195 @@
+{% load static %}
+<div class="roadmap-visual-shell" data-roadmap-root>
+  <section class="card roadmap-progress">
+    <div class="card-head">
+      <div>
+        <h2>{{ roadmap.title }}</h2>
+        <p class="card-sub">{{ roadmap.summary }}</p>
+      </div>
+      <div>
+        {% if is_selected %}
+          <span class="status status-selected">Your selected roadmap</span>
+        {% else %}
+          <form method="post" action="{% url 'roadmaps:select' %}">
+            {% csrf_token %}
+            <input type="hidden" name="roadmap_key" value="{{ roadmap_key }}">
+            <button class="btn btn-primary btn-small" type="submit">Choose this roadmap</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card-head" style="margin-bottom: 10px;">
+      <p class="meta">
+        <strong data-progress-core-done>{{ progress.core_done }}</strong> of
+        <strong data-progress-core-total>{{ progress.core_total }}</strong> core milestones complete ·
+        <strong data-progress-percent>{{ progress.percent }}</strong>%<span data-progress-optional>{% if progress.optional_done %} · {{ progress.optional_done }} optional explored{% endif %}</span>
+      </p>
+    </div>
+    <progress class="bar" data-progress-bar value="{{ progress.percent }}" max="100" aria-label="{{ roadmap.title }} progress">{{ progress.percent }}%</progress>
+    <p class="roadmap-guidance" style="margin-top: 14px;">{{ roadmap.guidance }}</p>
+  </section>
+
+  <section class="card roadmap-toolbar" aria-label="Roadmap legend and controls">
+    <div class="roadmap-legend" aria-label="Color legend">
+      <span class="legend-item"><span class="legend-swatch swatch-main" aria-hidden="true"></span>Main path</span>
+      <span class="legend-item"><span class="legend-swatch swatch-choice" aria-hidden="true"></span>Alternative choice (pick one)</span>
+      <span class="legend-item"><span class="legend-swatch swatch-optional" aria-hidden="true"></span>Optional / extra tool</span>
+      <span class="legend-item"><span class="legend-swatch swatch-parallel" aria-hidden="true">||</span>Parallel / anytime</span>
+      <span class="legend-item"><span class="legend-swatch swatch-done" aria-hidden="true">✓</span>Completed</span>
+    </div>
+
+    <div class="roadmap-controls">
+      <label class="roadmap-toggle">
+        <input type="checkbox" checked data-toggle-optional>
+        <span>Show optional branches</span>
+      </label>
+      <div class="zoom-group" role="group" aria-label="Diagram zoom controls">
+        <button class="zoom-btn" type="button" data-zoom-out aria-label="Zoom out">−</button>
+        <button class="zoom-btn zoom-readout" type="button" data-zoom-reset aria-label="Reset zoom to 100%">100%</button>
+        <button class="zoom-btn" type="button" data-zoom-in aria-label="Zoom in">+</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="roadmap-workspace">
+    <div class="roadmap-viewport-wrap">
+      <p class="roadmap-scroll-hint">Tip: scroll horizontally or use zoom controls to explore the diagram, then tap any box for details.</p>
+      <div class="roadmap-viewport" aria-label="{{ roadmap.title }} visual diagram">
+        <div class="roadmap-canvas-scaler" data-roadmap-scaler style="width: {{ diagram.canvas.width }}px; height: {{ diagram.canvas.height }}px;">
+          <div class="roadmap-canvas" data-roadmap-canvas data-width="{{ diagram.canvas.width }}" data-height="{{ diagram.canvas.height }}" style="width: {{ diagram.canvas.width }}px; height: {{ diagram.canvas.height }}px;">
+            {% for group in diagram.groups %}
+              <div class="roadmap-group" style="left: {{ group.x }}px; top: {{ group.y }}px; width: {{ group.w }}px; height: {{ group.h }}px;">
+                <p class="roadmap-group-title">{{ group.title }}</p>
+                {% if group.subtitle %}<p class="roadmap-group-sub">{{ group.subtitle }}</p>{% endif %}
+              </div>
+            {% endfor %}
+
+            <svg class="roadmap-svg" width="{{ diagram.canvas.width }}" height="{{ diagram.canvas.height }}" viewBox="0 0 {{ diagram.canvas.width }} {{ diagram.canvas.height }}" aria-hidden="true">
+              <defs>
+                <marker id="arrow-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#397756"></path>
+                </marker>
+                <marker id="arrow-choice" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c88a1e"></path>
+                </marker>
+                <marker id="arrow-parallel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2f7d76"></path>
+                </marker>
+                <marker id="arrow-optional" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#798ec0"></path>
+                </marker>
+              </defs>
+
+              {% for edge in diagram.edges %}
+                <path class="roadmap-edge edge-{{ edge.style }}{% if edge.is_optional %} is-optional-item{% endif %}"
+                      d="{{ edge.path }}"
+                      marker-end="url(#arrow-{{ edge.style }})"></path>
+                {% if edge.label %}
+                  <rect class="roadmap-edge-label-bg{% if edge.is_optional %} is-optional-item{% endif %}"
+                        x="{{ edge.lx|add:'-32' }}" y="{{ edge.ly|add:'-9' }}"
+                        width="64" height="18" rx="9"></rect>
+                  <text class="roadmap-edge-label{% if edge.is_optional %} is-optional-item{% endif %}"
+                        x="{{ edge.lx }}" y="{{ edge.ly }}">{{ edge.label }}</text>
+                {% endif %}
+              {% endfor %}
+            </svg>
+
+            {% for node in diagram.nodes %}
+              <button type="button"
+                      class="roadmap-node node-{{ node.kind }}{% if node.completed %} is-completed{% endif %}{% if node.kind == 'optional' %} is-optional-item{% endif %}"
+                      data-node-key="{{ node.key }}"
+                      aria-pressed="false"
+                      style="left: {{ node.x }}px; top: {{ node.y }}px; width: {{ node.w }}px; height: {{ node.h }}px;">
+                <span class="roadmap-node-check" aria-hidden="true">✓</span>
+                <span class="roadmap-node-title">{{ node.topic }}</span>
+                {% if node.parallel %}
+                  <span class="roadmap-node-meta">|| {{ node.parallel_note|default:"Parallel" }}</span>
+                {% elif node.choice_label %}
+                  <span class="roadmap-node-meta">{{ node.choice_label }}</span>
+                {% elif node.kind == "optional" %}
+                  <span class="roadmap-node-meta">Optional</span>
+                {% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="card roadmap-detail-panel" id="roadmap-detail-panel" data-detail-panel aria-live="polite">
+      <div data-detail-empty>
+        <p class="eyebrow">TOPIC DETAILS</p>
+        <h3>Select any topic box</h3>
+        <p class="detail-description" style="margin-top: 8px;">Click or tap any topic on the roadmap diagram to see what it covers, its prerequisites, curated learning links, and a button to mark it completed.</p>
+      </div>
+
+      <div data-detail-body hidden>
+        <div class="detail-panel-head">
+          <div>
+            <div class="detail-badges" data-detail-badges></div>
+            <h3 data-detail-title></h3>
+          </div>
+          <button type="button" class="detail-close-btn" data-detail-close aria-label="Close topic details">×</button>
+        </div>
+
+        <p class="detail-description" data-detail-description></p>
+        <p class="detail-choice-tip" data-detail-choice-tip hidden></p>
+
+        <div data-detail-prereq-wrap hidden>
+          <p class="detail-section-title">Prerequisites</p>
+          <div class="detail-prereqs" data-detail-prereqs></div>
+        </div>
+
+        <div>
+          <p class="detail-section-title">Useful learning links</p>
+          <ul class="detail-links" data-detail-links></ul>
+        </div>
+
+        <div data-detail-project-wrap hidden>
+          <p class="detail-section-title">Practice idea</p>
+          <p class="detail-project" data-detail-project></p>
+        </div>
+
+        <form class="detail-toggle-form" method="post" action="{{ update_stage_url }}" data-detail-form>
+          {% csrf_token %}
+          <input type="hidden" name="stage_key" value="">
+          <input type="hidden" name="completed" value="true">
+          <button class="btn btn-primary" type="submit" data-detail-submit>Mark topic complete</button>
+        </form>
+        <p class="detail-feedback" data-detail-feedback></p>
+      </div>
+    </aside>
+  </div>
+
+  <details class="card roadmap-outline">
+    <summary>Accessible topic checklist (all {{ diagram.nodes|length }} topics)</summary>
+    <ul class="roadmap-outline-list">
+      {% for node in diagram.nodes %}
+        <li class="roadmap-outline-item" data-outline-item="{{ node.key }}">
+          <div>
+            <strong>{{ node.topic }}</strong>
+            <span class="meta">
+              · {% if node.kind == "main" %}Main path{% elif node.kind == "choice" %}Alternative choice{% else %}Optional{% endif %}
+              {% if node.parallel %} · Parallel friendly{% endif %}
+            </span>
+            <span class="status status-selected" data-outline-status {% if not node.completed %}hidden{% endif %}>Complete</span>
+          </div>
+          <form method="post" action="{{ update_stage_url }}">
+            {% csrf_token %}
+            <input type="hidden" name="stage_key" value="{{ node.key }}">
+            <input type="hidden" name="completed" value="{% if node.completed %}{% else %}true{% endif %}">
+            <button class="btn btn-small {% if node.completed %}btn-ghost{% endif %}" type="submit" data-outline-btn>
+              {% if node.completed %}Mark as not complete{% else %}Mark topic complete{% endif %}
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <p class="roadmap-note">Progress is saved to your Growly student profile for your own learning reference. Completing topics does not verify skills or guarantee employment.</p>
+</div>
+
+{{ nodes_payload|json_script:"roadmap-nodes-data" }}
+<script src="{% static 'js/roadmaps.js' %}"></script>

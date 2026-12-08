@@ -1,0 +1,221 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import Profile
+from internships.models import Company, Internship
+
+from .content import (
+    ROADMAP_ORDER,
+    ROADMAPS,
+    build_diagram_data,
+    calculate_roadmap_progress,
+    recommend_roadmaps,
+)
+from .models import RoadmapProgress
+
+
+class RoadmapAccessTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.student = user_model.objects.create_user(
+            username="student@example.com",
+            email="student@example.com",
+            password="Strong-Pass-42!",
+        )
+        Profile.objects.create(user=self.student, role=Profile.Role.STUDENT)
+        self.company = user_model.objects.create_user(
+            username="company@example.com",
+            email="company@example.com",
+            password="Strong-Pass-42!",
+        )
+        Profile.objects.create(user=self.company, role=Profile.Role.COMPANY)
+
+    def test_roadmaps_require_login(self):
+        response = self.client.get(reverse("roadmaps:index"))
+        self.assertRedirects(
+            response, f"{reverse('accounts:login')}?next={reverse('roadmaps:index')}"
+        )
+
+    def test_non_students_cannot_access_roadmaps_or_change_progress(self):
+        self.client.force_login(self.company)
+        response = self.client.get(reverse("roadmaps:index"))
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        response = self.client.post(
+            reverse("roadmaps:select"), {"roadmap_key": "frontend-web"}
+        )
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        self.assertFalse(RoadmapProgress.objects.filter(student=self.company).exists())
+
+    def test_roadmap_pages_render_visual_diagram_legend_and_controls(self):
+        self.client.force_login(self.student)
+        index_resp = self.client.get(reverse("roadmaps:index"))
+        self.assertEqual(index_resp.status_code, 200)
+        self.assertContains(index_resp, "Frontend Web Development")
+        self.assertContains(index_resp, "Backend Web Development")
+        self.assertContains(index_resp, "Full-Stack Web Development")
+        self.assertContains(index_resp, "Mobile App Development")
+        self.assertContains(index_resp, "Alternative choice (pick one)")
+        self.assertContains(index_resp, "Show optional branches")
+        self.assertContains(index_resp, "data-zoom-in")
+        self.assertContains(index_resp, "roadmap-nodes-data")
+
+        for key in ROADMAP_ORDER:
+            detail_resp = self.client.get(reverse("roadmaps:detail", args=[key]))
+            self.assertEqual(detail_resp.status_code, 200)
+            self.assertContains(detail_resp, ROADMAPS[key]["title"])
+            self.assertContains(detail_resp, "<svg class=\"roadmap-svg\"")
+
+    def test_student_selects_and_tracks_topic_progress_across_requests(self):
+        self.client.force_login(self.student)
+        select_url = reverse("roadmaps:select")
+        response = self.client.post(select_url, {"roadmap_key": "frontend-web"})
+        self.assertRedirects(response, reverse("roadmaps:detail", args=["frontend-web"]))
+        dashboard = self.client.get(reverse("accounts:dashboard"))
+        self.assertContains(dashboard, "Frontend Web Development")
+
+        node_key = "internet-basics"
+        response = self.client.post(
+            reverse("roadmaps:update_stage", args=["frontend-web"]),
+            {"stage_key": node_key, "completed": "true"},
+        )
+        self.assertRedirects(response, reverse("roadmaps:detail", args=["frontend-web"]))
+
+        progress = RoadmapProgress.objects.get(
+            student=self.student, roadmap_key="frontend-web"
+        )
+        self.assertTrue(progress.is_selected)
+        self.assertEqual(progress.completed_stages, [node_key])
+
+        self.client.logout()
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("roadmaps:detail", args=["frontend-web"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "17%")
+        self.assertContains(response, "Mark as not complete")
+
+    def test_ajax_topic_toggle_returns_json_and_persists(self):
+        self.client.force_login(self.student)
+        self.client.get(reverse("roadmaps:detail", args=["frontend-web"]))
+
+        response = self.client.post(
+            reverse("roadmaps:update_stage", args=["frontend-web"]),
+            {"stage_key": "react", "completed": "true"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["completed"])
+        self.assertEqual(payload["progress"]["core_done"], 1)
+        self.assertEqual(payload["progress"]["completed_keys"], ["react"])
+
+    def test_choice_group_completes_core_without_learning_all_alternatives(self):
+        stats = calculate_roadmap_progress(
+            ROADMAPS["frontend-web"],
+            ["internet-basics", "html", "css", "javascript", "git-github", "react"],
+        )
+        self.assertEqual(stats["core_done"], 6)
+        self.assertEqual(stats["core_total"], 6)
+        self.assertEqual(stats["percent"], 100)
+
+        mobile_stats = calculate_roadmap_progress(
+            ROADMAPS["mobile-apps"],
+            [
+                "mobile-foundations",
+                "flutter-dart",
+                "flutter-ui",
+                "mobile-data-apis",
+                "mobile-testing-release",
+            ],
+        )
+        self.assertEqual(mobile_stats["core_done"], 5)
+        self.assertEqual(mobile_stats["core_total"], 5)
+        self.assertEqual(mobile_stats["percent"], 100)
+
+    def test_student_cannot_change_another_students_progress(self):
+        other = get_user_model().objects.create_user(
+            username="other@example.com",
+            email="other@example.com",
+            password="Strong-Pass-42!",
+        )
+        Profile.objects.create(user=other, role=Profile.Role.STUDENT)
+        RoadmapProgress.objects.create(
+            student=other,
+            roadmap_key="frontend-web",
+            completed_stages=["internet-basics"],
+        )
+        self.client.force_login(self.student)
+        response = self.client.post(
+            reverse("roadmaps:update_stage", args=["frontend-web"]),
+            {"stage_key": "html", "completed": "true"},
+        )
+        self.assertEqual(response.status_code, 404)
+        other_progress = RoadmapProgress.objects.get(
+            student=other, roadmap_key="frontend-web"
+        )
+        self.assertEqual(other_progress.completed_stages, ["internet-basics"])
+
+    def test_invalid_stage_is_rejected(self):
+        self.client.force_login(self.student)
+        self.client.post(reverse("roadmaps:select"), {"roadmap_key": "frontend-web"})
+        response = self.client.post(
+            reverse("roadmaps:update_stage", args=["frontend-web"]),
+            {"stage_key": "not-a-stage", "completed": "true"},
+        )
+        self.assertRedirects(response, reverse("roadmaps:detail", args=["frontend-web"]))
+        progress = RoadmapProgress.objects.get(
+            student=self.student, roadmap_key="frontend-web"
+        )
+        self.assertEqual(progress.completed_stages, [])
+
+    def test_diagram_nodes_and_labels_do_not_overlap(self):
+        for key, roadmap in ROADMAPS.items():
+            diagram = build_diagram_data(roadmap, [])
+            nodes = diagram["nodes"]
+            width = diagram["canvas"]["width"]
+            height = diagram["canvas"]["height"]
+            for node in nodes:
+                self.assertGreaterEqual(node["x"], 0, f"{key}:{node['key']}")
+                self.assertLessEqual(node["x"] + node["w"], width, f"{key}:{node['key']}")
+                self.assertGreaterEqual(node["y"], 0, f"{key}:{node['key']}")
+                self.assertLessEqual(node["y"] + node["h"], height, f"{key}:{node['key']}")
+            for idx, first in enumerate(nodes):
+                for second in nodes[idx + 1 :]:
+                    overlap_x = first["x"] < second["x"] + second["w"] and first["x"] + first["w"] > second["x"]
+                    overlap_y = first["y"] < second["y"] + second["h"] and first["y"] + first["h"] > second["y"]
+                    self.assertFalse(
+                        overlap_x and overlap_y,
+                        f"Overlapping boxes in {key}: {first['key']} & {second['key']}",
+                    )
+
+    def test_internship_skills_recommend_relevant_roadmap_first(self):
+        fe_recs = recommend_roadmaps(["HTML5", "CSS3", "JS"])
+        self.assertTrue(fe_recs)
+        self.assertEqual(fe_recs[0]["key"], "frontend-web")
+
+        mobile_recs = recommend_roadmaps(["Kotlin", "Android", "Jetpack Compose"])
+        self.assertTrue(mobile_recs)
+        self.assertEqual(mobile_recs[0]["key"], "mobile-apps")
+
+    def test_internship_detail_shows_relevant_roadmap_to_students(self):
+        company_user = get_user_model().objects.create_user(
+            username="employer@example.com",
+            email="employer@example.com",
+            password="Strong-Pass-42!",
+        )
+        Profile.objects.create(user=company_user, role=Profile.Role.COMPANY)
+        company = Company.objects.create(
+            owner=company_user, name="Growly Labs", is_approved=True
+        )
+        internship = Internship.objects.create(
+            company=company,
+            title="Frontend Intern",
+            skills="HTML, CSS, JavaScript",
+        )
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("internships:detail", args=[internship.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Roadmaps for these skills")
+        self.assertContains(response, "Frontend Web Development")
