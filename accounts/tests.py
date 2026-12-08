@@ -1,4 +1,8 @@
+from smtplib import SMTPException
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
@@ -23,6 +27,54 @@ class AccountFlowTests(TestCase):
         self.assertTrue(user.check_password("Bright-River-47!"))
         self.assertEqual(user.profile.role, Profile.Role.STUDENT)
         self.assertIn("_auth_user_id", self.client.session)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "Welcome to Growly")
+        self.assertEqual(mail.outbox[0].to, ["alex@example.com"])
+        self.assertIn("Hi Alex Student", mail.outbox[0].body)
+        self.assertIn("Your student account is ready.", mail.outbox[0].body)
+        self.assertIn(
+            "http://testserver/dashboard/",
+            mail.outbox[0].body,
+        )
+
+    def test_company_registration_sends_company_specific_welcome_email(self):
+        response = self.client.post(
+            reverse("accounts:register"),
+            {
+                "full_name": "Acme Hiring",
+                "email": "hiring@example.com",
+                "role": Profile.Role.COMPANY,
+                "password1": "Bright-River-47!",
+                "password2": "Bright-River-47!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Your company account is ready.", mail.outbox[0].body)
+        self.assertIn("An admin will review and approve it.", mail.outbox[0].body)
+        self.assertNotIn("Your student account is ready.", mail.outbox[0].body)
+
+    @patch("accounts.views.send_mail", side_effect=SMTPException("SMTP unavailable"))
+    def test_registration_succeeds_when_welcome_email_cannot_be_sent(self, send_mail_mock):
+        with self.assertLogs("accounts.views", level="ERROR"):
+            response = self.client.post(
+                reverse("accounts:register"),
+                {
+                    "full_name": "Alex Student",
+                    "email": "alex@example.com",
+                    "role": Profile.Role.STUDENT,
+                    "password1": "Bright-River-47!",
+                    "password2": "Bright-River-47!",
+                },
+                follow=True,
+            )
+
+        self.assertEqual(response.redirect_chain, [(reverse("accounts:dashboard"), 302)])
+        self.assertTrue(get_user_model().objects.filter(email="alex@example.com").exists())
+        self.assertIn("_auth_user_id", self.client.session)
+        send_mail_mock.assert_called_once()
+        self.assertContains(response, "welcome email")
 
     def test_registration_rejects_duplicate_email_without_case_sensitivity(self):
         get_user_model().objects.create_user(
@@ -44,6 +96,7 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "An account with this email already exists.")
+        self.assertEqual(mail.outbox, [])
 
     def test_login_uses_email_and_password(self):
         get_user_model().objects.create_user(
