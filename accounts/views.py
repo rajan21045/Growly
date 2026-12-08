@@ -1,11 +1,15 @@
+import logging
 from datetime import timedelta
+from smtplib import SMTPException
 
+from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
+from django.core.mail import send_mail
 from django.db.models import Avg, Count
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 
 from internships.models import Application, Company, Internship, Interview
@@ -15,6 +19,42 @@ from skillprofile.models import Skill
 
 from .forms import EmailAuthenticationForm, RegistrationForm
 from .models import Profile
+
+logger = logging.getLogger(__name__)
+
+STUDENT_WELCOME_BODY = """Hi {name},
+
+Welcome to Growly! 🌱 Your student account is ready.
+
+Growly connects what you can actually do with real internship opportunities. Here's how to get started:
+
+  1. Build your skill profile: add your skills, projects and certifications.
+  2. Browse internships and apply with a short cover note.
+  3. Track every application, from Applied to Selected, on your dashboard.
+
+Open your dashboard: {url}
+
+Make your skills go places.
+The Growly team
+"""
+
+COMPANY_WELCOME_BODY = """Hi {name},
+
+Welcome to Growly! 🌱 Your company account is ready.
+
+Here's how to get started:
+
+  1. Set up your company profile. An admin will review and approve it.
+  2. Once approved, post internships with the skills you're looking for.
+  3. Review applicants, shortlist candidates and schedule interviews.
+
+Until your company is approved, your internships stay hidden from students.
+
+Open your dashboard: {url}
+
+We're glad to have you on board.
+The Growly team
+"""
 
 
 class EmailLoginView(LoginView):
@@ -36,6 +76,27 @@ def register(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
+        try:
+            dashboard_url = request.build_absolute_uri(reverse("accounts:dashboard"))
+            welcome_body = {
+                Profile.Role.STUDENT: STUDENT_WELCOME_BODY,
+                Profile.Role.COMPANY: COMPANY_WELCOME_BODY,
+            }[user.profile.role].format(name=user.first_name, url=dashboard_url)
+            send_mail(
+                "Welcome to Growly",
+                welcome_body,
+                None,
+                [user.email],
+                fail_silently=False,
+            )
+        except (OSError, SMTPException):
+            logger.exception("Could not send welcome email to user %s", user.pk)
+            messages.warning(
+                request,
+                "Your account was created, but we couldn't send the welcome email.",
+            )
+        else:
+            messages.success(request, "Your account was created. Welcome to Growly!")
         return redirect("accounts:dashboard")
 
     return render(request, "accounts/register.html", {"form": form})

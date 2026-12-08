@@ -131,6 +131,7 @@ Open **http://127.0.0.1:8000/** in your browser.
 - Sign in at `/` with the email address and password used during registration.
 - Passwords use Django's built-in validation and secure password hashing.
 - Visit `/admin/` to manage accounts and profiles after creating a superuser.
+- New accounts receive a one-time, role-specific welcome email after registration. Gmail SMTP is configured by default (`smtp.gmail.com:587`, TLS) with `raajan.works@gmail.com` as the sender; messages are never printed to the development console. Set `EMAIL_HOST_PASSWORD` to a Google App Password in your environment before sending. If credentials are missing or invalid, delivery fails and the user sees a warning. Never put the password in source control. `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, and `DEFAULT_FROM_EMAIL` can be overridden for other SMTP settings.
 
 The development settings use a local-only Django secret key and enable debug mode. Set `SECRET_KEY` and `DEBUG=False` in the environment before deploying.
 
