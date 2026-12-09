@@ -23,13 +23,20 @@ STUDENT_WELCOME_BODY = """Hi {name},
 
 Welcome to Growly! 🌱 Your student account is ready.
 
-Growly connects what you can actually do with real internship opportunities. Here's how to get started:
+Growly is built around one idea: your skills matter more than your resume. Here's what you can do here:
 
-  1. Build your skill profile: add your skills, projects and certifications.
-  2. Browse internships and apply with a short cover note.
-  3. Track every application, from Applied to Selected, on your dashboard.
+  1. Showcase your work: add your skills, projects and certificates. Companies can visit your profile and see what you can actually do.
+  2. Follow a roadmap: pick any programming language and get a clear path from beginner to job-ready.
+  3. Solve problems: practice with coding challenges and build real confidence.
+  4. Find internships: browse openings and apply with a short cover note.
+  5. Track your progress: companies may assign you a test, so you can show your skills in action. Follow every application on your dashboard:
 
-Open your dashboard: {url}
+     Applied → Test Assigned → Test Completed → Shortlisted → Interview → Selected / Rejected
+
+A complete profile gets noticed first. Not sure where to begin? Pick a language roadmap and solve your first problem:
+{url}
+
+Questions or need help? Just reply to this email and we'll get back to you.
 
 Make your skills go places.
 The Growly team
@@ -39,15 +46,22 @@ COMPANY_WELCOME_BODY = """Hi {name},
 
 Welcome to Growly! 🌱 Your company account is ready.
 
-Here's how to get started:
+Growly helps you hire interns based on what they can actually do, not just what's on their resume. Here's how to get started:
 
-  1. Set up your company profile. An admin will review and approve it.
-  2. Once approved, post internships with the skills you're looking for.
-  3. Review applicants, shortlist candidates and schedule interviews.
+  1. Set up your company profile: tell students who you are and what you do. Our team will review and approve it.
+  2. Post your internships: list the roles and the skills you're looking for.
+  3. Set your own questions: add custom questions and tests to see how candidates think and solve problems.
+  4. Explore talent: visit student profiles to see their skills, projects and certificates.
+  5. Manage your hiring pipeline: move every candidate through each stage from one dashboard:
 
-Until your company is approved, your internships stay hidden from students.
+     Applied → Test Assigned → Test Completed → Shortlisted → Interview → Selected / Rejected
 
-Open your dashboard: {url}
+Please note: until your company is approved, your internships stay hidden from students. Completing your profile is the fastest way to get approved.
+
+Start by completing your company profile:
+{url}
+
+Questions or need help? Just reply to this email and we'll get back to you.
 
 We're glad to have you on board.
 The Growly team
