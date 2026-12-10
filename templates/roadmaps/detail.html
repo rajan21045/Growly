@@ -20,7 +20,7 @@
 
   <nav class="roadmap-switcher" aria-label="Switch development path">
     {% for item in roadmaps %}
-      <a class="roadmap-tab{% if item.key == roadmap_key %} active{% endif %}" href="{% url 'roadmaps:detail' item.key %}">
+      <a class="roadmap-tab{% if item.key == roadmap_key %} active{% endif %}" href="{% url 'roadmaps:detail' item.key %}"{% if item.key == roadmap_key %} aria-current="page"{% endif %}>
         {% if item.is_selected %}<span class="roadmap-tab-dot" title="Selected roadmap"></span>{% endif %}
         <span>{{ item.title }}</span>
       </a>

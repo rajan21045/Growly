@@ -14,6 +14,7 @@
 
   var canvas = root.querySelector("[data-roadmap-canvas]");
   var scaler = root.querySelector("[data-roadmap-scaler]");
+  var viewport = root.querySelector(".roadmap-viewport");
   var zoomOutBtn = root.querySelector("[data-zoom-out]");
   var zoomInBtn = root.querySelector("[data-zoom-in]");
   var zoomResetBtn = root.querySelector("[data-zoom-reset]");
@@ -40,13 +41,14 @@
 
   var coreDoneEl = root.querySelector("[data-progress-core-done]");
   var coreTotalEl = root.querySelector("[data-progress-core-total]");
+  var totalDoneEl = root.querySelector("[data-progress-total-done]");
   var percentEl = root.querySelector("[data-progress-percent]");
-  var optionalCountEl = root.querySelector("[data-progress-optional]");
   var progressBarEl = root.querySelector("[data-progress-bar]");
 
   var baseWidth = Number(canvas.getAttribute("data-width")) || 940;
   var baseHeight = Number(canvas.getAttribute("data-height")) || 800;
   var zoom = 1;
+  var userZoomed = false;
   var activeKey = null;
 
   function applyZoom(nextZoom) {
@@ -59,21 +61,32 @@
     }
   }
 
+  function fitZoom() {
+    var availableWidth = Math.max(0, viewport.clientWidth - 36);
+    applyZoom(Math.min(1, availableWidth / baseWidth));
+  }
+
   if (zoomOutBtn) {
     zoomOutBtn.addEventListener("click", function () {
+      userZoomed = true;
       applyZoom(zoom - 0.1);
     });
   }
   if (zoomInBtn) {
     zoomInBtn.addEventListener("click", function () {
+      userZoomed = true;
       applyZoom(zoom + 0.1);
     });
   }
   if (zoomResetBtn) {
     zoomResetBtn.addEventListener("click", function () {
-      applyZoom(1);
+      userZoomed = false;
+      fitZoom();
     });
   }
+  window.addEventListener("resize", function () {
+    if (!userZoomed) fitZoom();
+  });
 
   if (optionalToggle) {
     optionalToggle.addEventListener("change", function () {
@@ -177,7 +190,7 @@
       targetBtn.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
       targetBtn.focus({ preventScroll: true });
     }
-    if (window.innerWidth <= 1080) {
+    if (window.innerWidth <= 1680) {
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
@@ -237,12 +250,8 @@
 
     if (coreDoneEl) coreDoneEl.textContent = data.progress.core_done;
     if (coreTotalEl) coreTotalEl.textContent = data.progress.core_total;
+    if (totalDoneEl) totalDoneEl.textContent = data.progress.total_done;
     if (percentEl) percentEl.textContent = data.progress.percent;
-    if (optionalCountEl) {
-      optionalCountEl.textContent = data.progress.optional_done
-        ? " · " + data.progress.optional_done + " optional explored"
-        : "";
-    }
     if (progressBarEl) {
       progressBarEl.value = data.progress.percent;
       progressBarEl.textContent = data.progress.percent + "%";
@@ -286,8 +295,8 @@
       });
   });
 
-  // Auto-open the first incomplete core node so the panel is immediately helpful on desktop.
-  if (window.innerWidth > 1080) {
+  // Auto-open the first incomplete core node when the detail panel sits beside the map.
+  if (window.innerWidth > 1680) {
     var firstKey = Object.keys(nodesMap).find(function (k) {
       return !nodesMap[k].completed && nodesMap[k].kind === "main";
     }) || Object.keys(nodesMap)[0];
@@ -296,5 +305,5 @@
     }
   }
 
-  applyZoom(1);
+  fitZoom();
 })();

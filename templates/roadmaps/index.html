@@ -10,39 +10,45 @@
 {% block page %}
   <header class="topbar">
     <div>
-      <p class="eyebrow">LEARN BY BUILDING</p>
-      <h1>Learning roadmaps</h1>
-      <p class="meta">Explore connected learning paths, click any topic for links and prerequisites, and track your progress.</p>
+      <p class="eyebrow">YOUR LEARNING, MADE CLEAR</p>
+      <h1>Choose a roadmap</h1>
+      <p class="meta">Follow a practical path, explore each topic, and keep track of the skills you build along the way.</p>
     </div>
   </header>
 
   <section class="roadmap-grid" aria-label="Available learning roadmaps">
     {% for item in roadmaps %}
-      <article class="card roadmap-card{% if item.key == roadmap_key %} is-active{% endif %}">
-        <div class="card-head">
-          <h2><a href="{% url 'roadmaps:detail' item.key %}">{{ item.title }}</a></h2>
+      <article class="card roadmap-card{% if item.is_selected %} is-selected{% endif %}">
+        <div class="roadmap-card-heading">
+          <span class="roadmap-card-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+          <div class="roadmap-card-title">
+            <h2><a href="{% url 'roadmaps:detail' item.key %}">{{ item.title }}</a></h2>
+            <p class="roadmap-card-meta">{{ item.core_total }} core milestones <span aria-hidden="true">·</span> {{ item.total_topics }} topics</p>
+          </div>
           {% if item.is_selected %}
-            <span class="status status-selected">Your roadmap</span>
-          {% elif item.key == roadmap_key %}
-            <span class="status">Viewing</span>
+            <span class="status status-selected">Your path</span>
           {% endif %}
         </div>
         <p class="roadmap-summary">{{ item.summary }}</p>
-        <p class="meta roadmap-card-progress">{{ item.core_done }} of {{ item.core_total }} core milestones complete <span>({{ item.percent }}%)</span></p>
-        <progress class="bar" value="{{ item.percent }}" max="100" aria-label="{{ item.title }} progress">{{ item.percent }}%</progress>
+        <div class="roadmap-card-progress">
+          <div class="roadmap-card-progress-heading">
+            <span>Core path</span>
+            <strong>{{ item.percent }}%</strong>
+          </div>
+          <progress class="bar" value="{{ item.percent }}" max="100" aria-label="{{ item.title }} progress">{{ item.percent }}%</progress>
+          <p>{{ item.core_done }} of {{ item.core_total }} milestones complete <span aria-hidden="true">·</span> {{ item.total_done }} topics explored</p>
+        </div>
         <div class="roadmap-actions">
-          <a class="btn btn-ghost" href="{% url 'roadmaps:detail' item.key %}">Open visual map</a>
+          <a class="btn btn-primary" href="{% url 'roadmaps:detail' item.key %}">{% if item.is_selected %}Continue learning{% else %}Explore roadmap{% endif %}</a>
           {% if not item.is_selected %}
             <form method="post" action="{% url 'roadmaps:select' %}">
               {% csrf_token %}
               <input type="hidden" name="roadmap_key" value="{{ item.key }}">
-              <button class="btn btn-primary" type="submit">Choose roadmap</button>
+              <button class="btn btn-ghost" type="submit">Set as my path</button>
             </form>
           {% endif %}
         </div>
       </article>
     {% endfor %}
   </section>
-
-  {% include "roadmaps/_visual_roadmap.html" %}
 {% endblock %}

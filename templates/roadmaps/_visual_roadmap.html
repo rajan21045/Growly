@@ -1,33 +1,40 @@
 {% load static %}
 <div class="roadmap-visual-shell" data-roadmap-root>
   <section class="card roadmap-progress">
-    <div class="card-head">
+    <div class="roadmap-progress-heading">
       <div>
-        <h2>{{ roadmap.title }}</h2>
-        <p class="card-sub">{{ roadmap.summary }}</p>
+        <p class="eyebrow">YOUR PROGRESS</p>
+        <p class="card-sub">Build your skills one milestone at a time.</p>
       </div>
       <div>
         {% if is_selected %}
-          <span class="status status-selected">Your selected roadmap</span>
+          <span class="status status-selected">Selected path</span>
         {% else %}
           <form method="post" action="{% url 'roadmaps:select' %}">
             {% csrf_token %}
             <input type="hidden" name="roadmap_key" value="{{ roadmap_key }}">
-            <button class="btn btn-primary btn-small" type="submit">Choose this roadmap</button>
+            <button class="btn btn-ghost btn-small" type="submit">Make this my path</button>
           </form>
         {% endif %}
       </div>
     </div>
 
-    <div class="roadmap-progress-meta">
-      <p class="meta">
-        <strong data-progress-core-done>{{ progress.core_done }}</strong> of
-        <strong data-progress-core-total>{{ progress.core_total }}</strong> core milestones complete ·
-        <strong data-progress-percent>{{ progress.percent }}</strong>%<span data-progress-optional>{% if progress.optional_done %} · {{ progress.optional_done }} optional explored{% endif %}</span>
-      </p>
+    <div class="roadmap-progress-stats" aria-label="Roadmap progress summary">
+      <div>
+        <strong><span data-progress-core-done>{{ progress.core_done }}</span><span class="roadmap-stat-divider">/</span><span data-progress-core-total>{{ progress.core_total }}</span></strong>
+        <span>core milestones</span>
+      </div>
+      <div>
+        <strong><span data-progress-percent>{{ progress.percent }}</span><span class="roadmap-stat-suffix">%</span></strong>
+        <span>complete</span>
+      </div>
+      <div>
+        <strong><span data-progress-total-done>{{ progress.total_done }}</span><span class="roadmap-stat-divider">/</span><span>{{ progress.total_topics }}</span></strong>
+        <span>topics explored</span>
+      </div>
     </div>
     <progress class="bar" data-progress-bar value="{{ progress.percent }}" max="100" aria-label="{{ roadmap.title }} progress">{{ progress.percent }}%</progress>
-    <p class="roadmap-guidance">{{ roadmap.guidance }}</p>
+    <p class="roadmap-guidance"><strong>Suggested route</strong> {{ roadmap.guidance }}</p>
   </section>
 
   <section class="card roadmap-toolbar" aria-label="Roadmap legend and controls">
@@ -46,7 +53,7 @@
       </label>
       <div class="zoom-group" role="group" aria-label="Diagram zoom controls">
         <button class="zoom-btn" type="button" data-zoom-out aria-label="Zoom out">−</button>
-        <button class="zoom-btn zoom-readout" type="button" data-zoom-reset aria-label="Reset zoom to 100%">100%</button>
+        <button class="zoom-btn zoom-readout" type="button" data-zoom-reset aria-label="Fit roadmap to width">Fit</button>
         <button class="zoom-btn" type="button" data-zoom-in aria-label="Zoom in">+</button>
       </div>
     </div>
@@ -54,8 +61,8 @@
 
   <div class="roadmap-workspace">
     <div class="roadmap-viewport-wrap">
-      <p class="roadmap-scroll-hint">Tip: scroll horizontally or use zoom controls to explore the diagram, then tap any box for details.</p>
-      <div class="roadmap-viewport" aria-label="{{ roadmap.title }} visual diagram">
+      <p class="roadmap-scroll-hint">Select a topic to see what to learn, useful resources, and a practice idea.</p>
+      <div class="roadmap-viewport" role="region" tabindex="0" aria-label="{{ roadmap.title }} visual diagram">
         <div class="roadmap-canvas-scaler" data-roadmap-scaler style="width: {{ diagram.canvas.width }}px; height: {{ diagram.canvas.height }}px;">
           <div class="roadmap-canvas" data-roadmap-canvas data-width="{{ diagram.canvas.width }}" data-height="{{ diagram.canvas.height }}" style="width: {{ diagram.canvas.width }}px; height: {{ diagram.canvas.height }}px;">
             {% for group in diagram.groups %}

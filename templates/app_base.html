@@ -57,7 +57,7 @@
     </div>
   </aside>
 
-  <main class="main">
+  <main class="main{% if nav_active == 'roadmaps' and not is_index %} roadmap-detail-main{% endif %}">
     {% if messages %}
     <ul class="messages" role="status">
       {% for m in messages %}<li class="message {{ m.tags }}">{{ m }}</li>{% endfor %}

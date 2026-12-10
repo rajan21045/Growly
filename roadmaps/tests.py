@@ -55,16 +55,23 @@ class RoadmapAccessTests(TestCase):
         self.assertContains(index_resp, "Backend Web Development")
         self.assertContains(index_resp, "Full-Stack Web Development")
         self.assertContains(index_resp, "Mobile App Development")
-        self.assertContains(index_resp, "Alternative choice (pick one)")
-        self.assertContains(index_resp, "Show optional branches")
-        self.assertContains(index_resp, "data-zoom-in")
-        self.assertContains(index_resp, "roadmap-nodes-data")
+        self.assertContains(index_resp, "Set as my path")
+        self.assertContains(index_resp, "Core path")
+        self.assertNotContains(index_resp, "roadmap-detail-main")
+        self.assertNotContains(index_resp, "<svg class=\"roadmap-svg\"")
 
         for key in ROADMAP_ORDER:
             detail_resp = self.client.get(reverse("roadmaps:detail", args=[key]))
             self.assertEqual(detail_resp.status_code, 200)
             self.assertContains(detail_resp, ROADMAPS[key]["title"])
+            self.assertContains(detail_resp, "roadmap-detail-main")
             self.assertContains(detail_resp, "<svg class=\"roadmap-svg\"")
+            self.assertContains(detail_resp, "Alternative choice (pick one)")
+            self.assertContains(detail_resp, "Show optional branches")
+            self.assertContains(detail_resp, "data-zoom-in")
+            self.assertContains(detail_resp, "data-progress-total-done")
+            self.assertContains(detail_resp, 'aria-label="Fit roadmap to width"')
+            self.assertContains(detail_resp, "roadmap-nodes-data")
 
     def test_student_selects_and_tracks_topic_progress_across_requests(self):
         self.client.force_login(self.student)
