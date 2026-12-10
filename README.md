@@ -15,6 +15,7 @@ This project is developed as a BCA 6th Semester project at **Lumbini I.C.T. Camp
 ### For Students
 - Create a technical profile (skills, projects, certifications, coding performance)
 - Browse, search, and filter internships and placements
+- Choose beginner-friendly web and mobile learning roadmaps and save stage progress
 - Practice coding problems and submit solutions
 - Take timed coding assessments assigned by companies
 - Apply to internships and track application status
@@ -53,12 +54,13 @@ This project is developed as a BCA 6th Semester project at **Lumbini I.C.T. Camp
 2. **Student Management**: profiles, academic info, skills, resumes
 3. **Company Management**: company profiles, recruiters, open positions
 4. **Internship Management**: create, update, search, filter internships
-5. **Coding Problem Management**: problems with descriptions, difficulty levels, test cases, required skills
-6. **Code Submission & Evaluation**: submit code, run test cases, automated evaluation
-7. **Interview & Placement Management**: scheduling, shortlisting, placement tracking
-8. **Admin & Reporting**: monitoring, records, and reports
-9. **Internship Recommendations**: skill-based matching for students
-10. **Coding Assessment**: create, schedule, and conduct assessments
+5. **Learning Roadmaps**: curated web/mobile paths, resources, mini-projects, and saved student progress
+6. **Coding Problem Management**: problems with descriptions, difficulty levels, test cases, required skills
+7. **Code Submission & Evaluation**: submit code, run test cases, automated evaluation
+8. **Interview & Placement Management**: scheduling, shortlisting, placement tracking
+9. **Admin & Reporting**: monitoring, records, and reports
+10. **Internship Recommendations**: skill-based matching for students
+11. **Coding Assessment**: create, schedule, and conduct assessments
 
 ### Hiring Pipeline
 
@@ -144,6 +146,7 @@ Growly/
 ├── growly/              # Project settings and root URLs
 ├── accounts/            # Authentication, roles, profiles, and tests
 │   └── migrations/      # Database schema migrations
+├── roadmaps/            # Curated learning paths and student progress
 ├── templates/           # HTML templates
 └── static/              # Stylesheets
 ```

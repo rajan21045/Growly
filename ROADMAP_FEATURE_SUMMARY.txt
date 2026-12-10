@@ -1,0 +1,82 @@
+GROWLY LEARNING ROADMAPS - IMPLEMENTATION SUMMARY
+
+FEATURES ADDED
+
+- Added five curated learning paths:
+  - Frontend Web Development
+  - Backend Web Development
+  - Full-Stack Web Development
+  - Android App Development
+  - Cross-Platform App Development
+- Organized each path into beginner-friendly stages with topics, explanations,
+  prerequisites where relevant, learning links, and practical mini-projects.
+- Added a student Roadmaps page and individual roadmap detail pages.
+- Students can choose a roadmap and mark stages complete or incomplete.
+- Saved roadmap selection and stage progress in the database, associated with
+  the student account.
+- Added a roadmap progress section and return link to the student dashboard.
+- Added relevant roadmap suggestions to internship detail pages, based on the
+  internship's listed skills. Common aliases such as JS and HTML5 are supported.
+- Restricted roadmap pages and progress updates to student accounts. Forms use
+  Django CSRF protection.
+- Added responsive styling consistent with Growly's existing UI.
+- Clarified that roadmap completion does not verify skills or guarantee
+  employment.
+
+FILES ADDED
+
+roadmaps/__init__.py
+roadmaps/apps.py
+roadmaps/content.py
+roadmaps/forms.py
+roadmaps/models.py
+roadmaps/urls.py
+roadmaps/views.py
+roadmaps/tests.py
+roadmaps/migrations/__init__.py
+roadmaps/migrations/0001_initial.py
+templates/roadmaps/index.html
+templates/roadmaps/detail.html
+
+FILES MODIFIED
+
+README.md
+accounts/views.py
+growly/settings.py
+growly/urls.py
+internships/views.py
+static/css/pages.css
+templates/app_base.html
+templates/accounts/dashboard/_student.html
+templates/internships/detail.html
+
+RUN MIGRATIONS AND TESTS
+
+From the project directory:
+
+    python manage.py migrate
+    python manage.py test roadmaps
+
+Validation performed:
+
+- Django system check passed.
+- Migration consistency check passed.
+- All 7 roadmap and related app tests passed.
+- The full test suite had one existing failure:
+  accounts.tests.AccountFlowTests.test_dashboard_supports_admin_without_a_role_profile
+  expects "Administrator account", which is not present in the existing admin
+  dashboard template. The other 11 tests passed.
+- The existing settings enable django_extensions, but requirements.txt does not
+  list it. It was installed in the active Python environment for validation;
+  requirements.txt was not changed.
+
+MANUAL TEST CHECKLIST
+
+1. Sign in as a student and open Roadmaps from the navigation.
+2. Open each path and review its stages, resources, prerequisites, and projects.
+3. Choose a roadmap and mark a stage complete.
+4. Return to the student dashboard and verify the selected roadmap and progress.
+5. Log out and back in; verify the saved selection and completion remain.
+6. Open an internship listing with skills such as HTML, CSS, and JavaScript and
+   verify relevant roadmap recommendations are displayed.
+7. Sign in with a non-student account and verify roadmap access is restricted.

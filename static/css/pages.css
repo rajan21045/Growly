@@ -81,3 +81,34 @@
 .add-form { display: grid; gap: 14px; margin-top: 22px; padding-top: 4px; border-top: 1px solid var(--line); }
 .add-form .sub-title { margin: 14px 0 0; }
 .add-form .btn { justify-self: start; }
+
+/* ---------- Learning roadmaps ---------- */
+.roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.roadmap-card { display: flex; flex-direction: column; gap: 12px; }
+.roadmap-card .card-head { margin-bottom: 0; }
+.roadmap-card h2 { font-size: 15px; }
+.roadmap-card p { margin: 0; line-height: 1.6; }
+.roadmap-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px; }
+.roadmap-actions form { margin: 0; }
+.roadmap-progress { max-width: 700px; }
+.roadmap-stages { display: grid; gap: 18px; }
+.roadmap-stage { min-width: 0; }
+.roadmap-stage > p { line-height: 1.7; }
+.roadmap-stage-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.roadmap-stage-heading h2 { margin: 0; font-size: 18px; }
+.roadmap-stage-heading .eyebrow { margin: 0 0 4px; }
+.roadmap-stage-heading .status { margin-left: auto; }
+.roadmap-stage-number { display: grid; width: 40px; height: 40px; flex: none; place-items: center; color: var(--forest); background: #e9f3df; border-radius: 13px; font-weight: 800; }
+.roadmap-resources { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-left: 20px; }
+.roadmap-project { margin-top: 18px; padding: 14px 16px; color: var(--forest); background: #f4f8f0; border-radius: 12px; font-size: 13px; line-height: 1.6; }
+.roadmap-completion { display: flex; justify-content: flex-end; margin-top: 18px; }
+.roadmap-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.roadmap-dashboard h3 { margin: 0 0 8px; font-size: 15px; }
+.roadmap-dashboard > .empty { margin: 0; }
+.roadmap-recommendations { align-self: flex-start; }
+
+@media (max-width: 600px) {
+  .roadmap-stage-heading { align-items: flex-start; flex-wrap: wrap; }
+  .roadmap-stage-heading .status { margin-left: 54px; }
+  .roadmap-completion .btn { width: 100%; }
+}

@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "accounts",
     "internships",
     "skillprofile",
+    "roadmaps",
 ]
 
 MIDDLEWARE = [

@@ -17,9 +17,30 @@
   {% endif %}
 </section>
 
+<section class="card roadmap-dashboard">
+  <div class="card-head">
+    <h2>Learning roadmap</h2>
+    <a href="{% url 'roadmaps:index' %}">{% if selected_roadmap %}Explore paths{% else %}Choose a roadmap{% endif %}</a>
+  </div>
+  {% if selected_roadmap %}
+    <h3><a href="{% url 'roadmaps:detail' selected_roadmap.key %}">{{ selected_roadmap.title }}</a></h3>
+    <p class="meta">{{ selected_roadmap.completed_count }} of {{ selected_roadmap.stage_count }} core milestones complete</p>
+    <progress class="bar" value="{{ selected_roadmap.percent }}" max="100" aria-label="Learning roadmap progress">{{ selected_roadmap.percent }}%</progress>
+  {% else %}
+    <p class="empty">Choose a learning path to start tracking your progress.</p>
+  {% endif %}
+</section>
+
 <div class="two-col">
   <section class="card">
-    <div class="card-head"><h2>Recommended for you</h2><a href="{% url 'internships:browse' %}">See all</a></div>
+    <div class="card-head">
+      <h2>Recommended for you</h2>
+      {% if not has_student_skills %}
+        <a href="{% url 'skillprofile:profile' %}">Add skills to see match %</a>
+      {% else %}
+        <a href="{% url 'internships:browse' %}">See all</a>
+      {% endif %}
+    </div>
     {% for i in recommended %}
       <article class="list-row">
         <span class="tile" aria-hidden="true">{{ i.company|slice:":1" }}</span>

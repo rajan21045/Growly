@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ roadmap.title }} | Growly{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/roadmaps.css' %}">
+{% endblock %}
+
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:index' %}">← All roadmaps</a>
+
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">VISUAL LEARNING ROADMAP</p>
+      <h1>{{ roadmap.title }}</h1>
+      <p class="meta">{{ roadmap.summary }}</p>
+    </div>
+  </header>
+
+  <nav class="roadmap-switcher" aria-label="Switch development path">
+    {% for item in roadmaps %}
+      <a class="roadmap-tab{% if item.key == roadmap_key %} active{% endif %}" href="{% url 'roadmaps:detail' item.key %}">
+        {% if item.is_selected %}<span class="roadmap-tab-dot" title="Selected roadmap"></span>{% endif %}
+        <span>{{ item.title }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% include "roadmaps/_visual_roadmap.html" %}
+{% endblock %}
