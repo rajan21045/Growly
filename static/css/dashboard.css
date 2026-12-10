@@ -341,8 +341,9 @@ tbody tr:hover td { background: #fafcf8; }
 }
 
 @media (max-width: 760px) {
-  .sidebar { position: static; flex-basis: 100%; gap: 16px; height: auto; padding: 18px 16px; }
-  .nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
+  .sidebar { position: static; flex-basis: 100%; min-width: 0; gap: 16px; height: auto; padding: 18px 16px; }
+  .nav { width: 100%; min-width: 0; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
   .sidebar-foot { margin-top: 0; }
   .main { padding: 22px 16px 40px; }
   .card { padding: 20px 18px; }
