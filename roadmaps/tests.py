@@ -55,9 +55,11 @@ class RoadmapAccessTests(TestCase):
         self.assertContains(index_resp, "Backend Web Development")
         self.assertContains(index_resp, "Full-Stack Web Development")
         self.assertContains(index_resp, "Mobile App Development")
-        self.assertContains(index_resp, "Set as my path")
-        self.assertContains(index_resp, "Core path")
-        self.assertNotContains(index_resp, "roadmap-detail-main")
+        self.assertContains(index_resp, "roadmap-other-paths")
+        self.assertContains(index_resp, "A PLACE TO START")
+        self.assertContains(index_resp, "Make this my path")
+        self.assertContains(index_resp, "Core milestones")
+        self.assertNotContains(index_resp, "roadmap-grid")
         self.assertNotContains(index_resp, "<svg class=\"roadmap-svg\"")
 
         for key in ROADMAP_ORDER:
@@ -78,6 +80,9 @@ class RoadmapAccessTests(TestCase):
         select_url = reverse("roadmaps:select")
         response = self.client.post(select_url, {"roadmap_key": "frontend-web"})
         self.assertRedirects(response, reverse("roadmaps:detail", args=["frontend-web"]))
+        index = self.client.get(reverse("roadmaps:index"))
+        self.assertContains(index, "YOUR CURRENT PATH")
+        self.assertContains(index, "Start learning")
         dashboard = self.client.get(reverse("accounts:dashboard"))
         self.assertContains(dashboard, "Frontend Web Development")
 
@@ -87,6 +92,7 @@ class RoadmapAccessTests(TestCase):
             {"stage_key": node_key, "completed": "true"},
         )
         self.assertRedirects(response, reverse("roadmaps:detail", args=["frontend-web"]))
+        self.assertContains(self.client.get(reverse("roadmaps:index")), "Continue learning")
 
         progress = RoadmapProgress.objects.get(
             student=self.student, roadmap_key="frontend-web"
@@ -176,7 +182,7 @@ class RoadmapAccessTests(TestCase):
         )
         self.assertEqual(progress.completed_stages, [])
 
-    def test_diagram_nodes_and_labels_do_not_overlap(self):
+    def test_diagram_nodes_and_edges_are_valid(self):
         for key, roadmap in ROADMAPS.items():
             diagram = build_diagram_data(roadmap, [])
             nodes = diagram["nodes"]
@@ -195,6 +201,32 @@ class RoadmapAccessTests(TestCase):
                         overlap_x and overlap_y,
                         f"Overlapping boxes in {key}: {first['key']} & {second['key']}",
                     )
+            for edge in diagram["edges"]:
+                tokens = edge["path"].split()
+                previous = None
+                for index in range(0, len(tokens), 3):
+                    command = "M" if index == 0 else "L"
+                    self.assertEqual(
+                        tokens[index], command, f"{key}:{edge['from']}->{edge['to']}"
+                    )
+                    point = (float(tokens[index + 1]), float(tokens[index + 2]))
+                    if previous:
+                        self.assertTrue(
+                            previous[0] == point[0] or previous[1] == point[1],
+                            f"Non-orthogonal edge in {key}: {edge['from']}->{edge['to']}",
+                        )
+                    previous = point
+
+    def test_choice_branches_share_a_clear_fork_lane(self):
+        diagram = build_diagram_data(ROADMAPS["frontend-web"], [])
+        choice_edges = [
+            edge
+            for edge in diagram["edges"]
+            if edge["from"] == "git-github" and edge["style"] == "choice"
+        ]
+        self.assertEqual(len(choice_edges), 3)
+        route_prefixes = [edge["path"].split(" L ", 2)[:2] for edge in choice_edges]
+        self.assertTrue(all(prefix == route_prefixes[0] for prefix in route_prefixes))
 
     def test_internship_skills_recommend_relevant_roadmap_first(self):
         fe_recs = recommend_roadmaps(["HTML5", "CSS3", "JS"])

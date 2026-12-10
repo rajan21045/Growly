@@ -266,13 +266,13 @@ ROADMAPS = {
             },
         ],
         "edges": [
-            {"from": "internet-basics", "to": "http-dns", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
+            {"from": "internet-basics", "to": "http-dns", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "internet-basics", "to": "html", "style": "main"},
             {"from": "html", "to": "css", "style": "main"},
-            {"from": "css", "to": "tailwind-sass", "style": "optional", "from_side": "left", "to_side": "right", "label": "Optional"},
+            {"from": "css", "to": "tailwind-sass", "style": "optional", "from_side": "left", "to_side": "right"},
             {"from": "css", "to": "javascript", "style": "main"},
-            {"from": "javascript", "to": "typescript", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
-            {"from": "javascript", "to": "git-github", "style": "parallel", "label": "Parallel"},
+            {"from": "javascript", "to": "typescript", "style": "optional", "from_side": "right", "to_side": "left"},
+            {"from": "javascript", "to": "git-github", "style": "parallel"},
             {"from": "git-github", "to": "react", "style": "choice"},
             {"from": "git-github", "to": "vue", "style": "choice"},
             {"from": "git-github", "to": "angular", "style": "choice"},
@@ -494,15 +494,15 @@ ROADMAPS = {
         "edges": [
             {"from": "python-lang", "to": "language-basics", "style": "choice"},
             {"from": "js-lang", "to": "language-basics", "style": "choice"},
-            {"from": "git-cli", "to": "language-basics", "style": "optional", "from_side": "right", "to_side": "left", "label": "Parallel"},
+            {"from": "git-cli", "to": "language-basics", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "language-basics", "to": "django-framework", "style": "choice"},
             {"from": "language-basics", "to": "node-express", "style": "choice"},
             {"from": "django-framework", "to": "databases", "style": "choice"},
             {"from": "node-express", "to": "databases", "style": "choice"},
-            {"from": "databases", "to": "caching-orm", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
+            {"from": "databases", "to": "caching-orm", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "databases", "to": "apis", "style": "main"},
             {"from": "apis", "to": "authentication", "style": "main"},
-            {"from": "authentication", "to": "backend-testing", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
+            {"from": "authentication", "to": "backend-testing", "style": "optional", "from_side": "right", "to_side": "left"},
         ],
         "groups": [
             {
@@ -725,7 +725,7 @@ ROADMAPS = {
             {"from": "fs-frontend-ui", "to": "connect-fe-be", "style": "main"},
             {"from": "fs-backend-data", "to": "connect-fe-be", "style": "main"},
             {"from": "connect-fe-be", "to": "deployment", "style": "main"},
-            {"from": "deployment", "to": "fs-docker-testing", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
+            {"from": "deployment", "to": "fs-docker-testing", "style": "optional", "from_side": "right", "to_side": "left"},
         ],
         "groups": [
             {
@@ -941,7 +941,7 @@ ROADMAPS = {
             },
         ],
         "edges": [
-            {"from": "mobile-foundations", "to": "mobile-git", "style": "optional", "from_side": "right", "to_side": "left", "label": "Parallel"},
+            {"from": "mobile-foundations", "to": "mobile-git", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "mobile-foundations", "to": "android-kotlin", "style": "choice"},
             {"from": "mobile-foundations", "to": "flutter-dart", "style": "choice"},
             {"from": "mobile-foundations", "to": "react-native-js", "style": "choice"},
@@ -952,7 +952,7 @@ ROADMAPS = {
             {"from": "flutter-ui", "to": "mobile-data-apis", "style": "main"},
             {"from": "rn-components", "to": "mobile-data-apis", "style": "main"},
             {"from": "mobile-data-apis", "to": "mobile-testing-release", "style": "main"},
-            {"from": "mobile-testing-release", "to": "mobile-notifications", "style": "optional", "from_side": "right", "to_side": "left", "label": "Optional"},
+            {"from": "mobile-testing-release", "to": "mobile-notifications", "style": "optional", "from_side": "right", "to_side": "left"},
         ],
         "groups": [
             {
@@ -1047,32 +1047,43 @@ def calculate_roadmap_progress(roadmap, completed_keys):
     }
 
 
-def _edge_path(src, dst, style="main", from_side=None, to_side=None):
-    """Return an SVG path string connecting two node boxes cleanly without crossing boxes."""
-    if from_side == "right" and to_side == "left":
-        x1, y1 = src["x"] + src["w"], src["y"] + src["h"] / 2
-        x2, y2 = dst["x"], dst["y"] + dst["h"] / 2
-    elif from_side == "left" and to_side == "right":
-        x1, y1 = src["x"], src["y"] + src["h"] / 2
-        x2, y2 = dst["x"] + dst["w"], dst["y"] + dst["h"] / 2
+def _edge_path(src, dst, from_side=None, to_side=None, lane_y=None):
+    """Return an orthogonal SVG route, optionally joining a shared fork or merge lane."""
+    if from_side == "right":
+        start = (src["x"] + src["w"], src["y"] + src["h"] / 2)
+    elif from_side == "left":
+        start = (src["x"], src["y"] + src["h"] / 2)
     else:
-        x1, y1 = src["x"] + src["w"] / 2, src["y"] + src["h"]
-        x2, y2 = dst["x"] + dst["w"] / 2, dst["y"]
+        start = (src["x"] + src["w"] / 2, src["y"] + src["h"])
 
-    if abs(x1 - x2) < 2:
-        return f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}", (x1 + x2) / 2, (y1 + y2) / 2
-    if abs(y1 - y2) < 2:
-        return f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}", (x1 + x2) / 2, y1 - 8
+    if to_side == "left":
+        end = (dst["x"], dst["y"] + dst["h"] / 2)
+    elif to_side == "right":
+        end = (dst["x"] + dst["w"], dst["y"] + dst["h"] / 2)
+    else:
+        end = (dst["x"] + dst["w"] / 2, dst["y"])
 
-    # Smooth orthogonal-feel cubic curve
-    if from_side in ("left", "right"):
-        cx = (x1 + x2) / 2
-        path = f"M {x1:.1f} {y1:.1f} C {cx:.1f} {y1:.1f}, {cx:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
-        return path, cx, (y1 + y2) / 2 - 8
+    if lane_y is not None:
+        points = [start, (start[0], lane_y), (end[0], lane_y), end]
+    elif from_side or to_side:
+        if abs(start[1] - end[1]) < 2:
+            points = [start, end]
+        else:
+            lane_x = (start[0] + end[0]) / 2
+            points = [start, (lane_x, start[1]), (lane_x, end[1]), end]
+    elif abs(start[0] - end[0]) < 2 or abs(start[1] - end[1]) < 2:
+        points = [start, end]
+    else:
+        lane_y = (start[1] + end[1]) / 2
+        points = [start, (start[0], lane_y), (end[0], lane_y), end]
 
-    cy = (y1 + y2) / 2
-    path = f"M {x1:.1f} {y1:.1f} C {x1:.1f} {cy:.1f}, {x2:.1f} {cy:.1f}, {x2:.1f} {y2:.1f}"
-    return path, (x1 + x2) / 2, cy - 6
+    compact_points = [points[0]]
+    for point in points[1:]:
+        if point != compact_points[-1]:
+            compact_points.append(point)
+    commands = [f"M {compact_points[0][0]:.1f} {compact_points[0][1]:.1f}"]
+    commands.extend(f"L {x:.1f} {y:.1f}" for x, y in compact_points[1:])
+    return " ".join(commands)
 
 
 def build_diagram_data(roadmap, completed_keys):
@@ -1098,19 +1109,42 @@ def build_diagram_data(roadmap, completed_keys):
             }
         )
 
+    raw_edges = roadmap.get("edges", [])
+    outgoing = {}
+    incoming = {}
+    for edge in raw_edges:
+        if edge.get("from_side") or edge.get("to_side"):
+            continue
+        style = edge.get("style", "main")
+        outgoing.setdefault((edge["from"], style), []).append(edge["to"])
+        incoming.setdefault((edge["to"], style), []).append(edge["from"])
+
     edges = []
-    for edge in roadmap.get("edges", []):
+    for edge in raw_edges:
         src = node_map.get(edge["from"])
         dst = node_map.get(edge["to"])
         if not src or not dst:
             continue
         style = edge.get("style", "main")
-        path, lx, ly = _edge_path(
+        lane_y = None
+        if not edge.get("from_side") and not edge.get("to_side"):
+            targets = outgoing.get((edge["from"], style), [])
+            sources = incoming.get((edge["to"], style), [])
+            if len(targets) > 1:
+                target_top = min(node_map[key]["y"] for key in targets)
+                lane_y = (src["y"] + src["h"] + target_top) / 2
+            elif len(sources) > 1:
+                source_bottom = max(
+                    node_map[key]["y"] + node_map[key]["h"] for key in sources
+                )
+                lane_y = (source_bottom + dst["y"]) / 2
+
+        path = _edge_path(
             src,
             dst,
-            style=style,
             from_side=edge.get("from_side"),
             to_side=edge.get("to_side"),
+            lane_y=lane_y,
         )
         edges.append(
             {
@@ -1118,9 +1152,6 @@ def build_diagram_data(roadmap, completed_keys):
                 "to": edge["to"],
                 "style": style,
                 "path": path,
-                "label": edge.get("label", ""),
-                "lx": round(lx, 1),
-                "ly": round(ly, 1),
                 "is_optional": style == "optional"
                 or src.get("kind") == "optional"
                 or dst.get("kind") == "optional",
