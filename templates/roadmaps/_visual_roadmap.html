@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <div class="card-head" style="margin-bottom: 10px;">
+    <div class="roadmap-progress-meta">
       <p class="meta">
         <strong data-progress-core-done>{{ progress.core_done }}</strong> of
         <strong data-progress-core-total>{{ progress.core_total }}</strong> core milestones complete ·
@@ -27,7 +27,7 @@
       </p>
     </div>
     <progress class="bar" data-progress-bar value="{{ progress.percent }}" max="100" aria-label="{{ roadmap.title }} progress">{{ progress.percent }}%</progress>
-    <p class="roadmap-guidance" style="margin-top: 14px;">{{ roadmap.guidance }}</p>
+    <p class="roadmap-guidance">{{ roadmap.guidance }}</p>
   </section>
 
   <section class="card roadmap-toolbar" aria-label="Roadmap legend and controls">
@@ -121,7 +121,7 @@
       <div data-detail-empty>
         <p class="eyebrow">TOPIC DETAILS</p>
         <h3>Select any topic box</h3>
-        <p class="detail-description" style="margin-top: 8px;">Click or tap any topic on the roadmap diagram to see what it covers, its prerequisites, curated learning links, and a button to mark it completed.</p>
+        <p class="detail-description detail-empty-description">Click or tap any topic on the roadmap diagram to see what it covers, its prerequisites, curated learning links, and a button to mark it completed.</p>
       </div>
 
       <div data-detail-body hidden>

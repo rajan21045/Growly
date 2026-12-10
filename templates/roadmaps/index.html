@@ -27,8 +27,8 @@
             <span class="status">Viewing</span>
           {% endif %}
         </div>
-        <p>{{ item.summary }}</p>
-        <p class="meta">{{ item.core_done }} of {{ item.core_total }} core milestones complete ({{ item.percent }}%)</p>
+        <p class="roadmap-summary">{{ item.summary }}</p>
+        <p class="meta roadmap-card-progress">{{ item.core_done }} of {{ item.core_total }} core milestones complete <span>({{ item.percent }}%)</span></p>
         <progress class="bar" value="{{ item.percent }}" max="100" aria-label="{{ item.title }} progress">{{ item.percent }}%</progress>
         <div class="roadmap-actions">
           <a class="btn btn-ghost" href="{% url 'roadmaps:detail' item.key %}">Open visual map</a>
