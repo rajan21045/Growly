@@ -276,12 +276,11 @@ ROADMAPS = {
             {"from": "git-github", "to": "react", "style": "choice"},
             {"from": "git-github", "to": "vue", "style": "choice"},
             {"from": "git-github", "to": "angular", "style": "choice"},
-            {"from": "react", "to": "build-testing", "style": "optional"},
-            {"from": "vue", "to": "build-testing", "style": "optional"},
-            {"from": "angular", "to": "build-testing", "style": "optional"},
+            {"from_group": "frontend-frameworks", "to": "build-testing", "style": "optional"},
         ],
         "groups": [
             {
+                "key": "frontend-frameworks",
                 "title": "Choose ONE frontend framework",
                 "subtitle": "Pick one option based on your preference or target internships.",
                 "x": 85,
@@ -492,13 +491,11 @@ ROADMAPS = {
             },
         ],
         "edges": [
-            {"from": "python-lang", "to": "language-basics", "style": "choice"},
-            {"from": "js-lang", "to": "language-basics", "style": "choice"},
+            {"from_group": "backend-languages", "to": "language-basics", "style": "choice"},
             {"from": "git-cli", "to": "language-basics", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "language-basics", "to": "django-framework", "style": "choice"},
             {"from": "language-basics", "to": "node-express", "style": "choice"},
-            {"from": "django-framework", "to": "databases", "style": "choice"},
-            {"from": "node-express", "to": "databases", "style": "choice"},
+            {"from_group": "backend-frameworks", "to": "databases", "style": "choice"},
             {"from": "databases", "to": "caching-orm", "style": "optional", "from_side": "right", "to_side": "left"},
             {"from": "databases", "to": "apis", "style": "main"},
             {"from": "apis", "to": "authentication", "style": "main"},
@@ -506,6 +503,7 @@ ROADMAPS = {
         ],
         "groups": [
             {
+                "key": "backend-languages",
                 "title": "Step 1: Choose ONE language",
                 "subtitle": "Start with either Python or JavaScript—not both at once.",
                 "x": 175,
@@ -514,6 +512,7 @@ ROADMAPS = {
                 "h": 110,
             },
             {
+                "key": "backend-frameworks",
                 "title": "Step 3: Choose ONE framework",
                 "subtitle": "Match your chosen language (Django for Python, Express for Node.js).",
                 "x": 175,
@@ -722,13 +721,13 @@ ROADMAPS = {
             {"from": "fs-frontend-ui", "to": "fs-typescript", "style": "optional", "from_side": "left", "to_side": "right"},
             {"from": "fs-backend-core", "to": "fs-backend-data", "style": "main"},
             {"from": "fs-backend-core", "to": "fs-git", "style": "optional", "from_side": "right", "to_side": "left"},
-            {"from": "fs-frontend-ui", "to": "connect-fe-be", "style": "main"},
-            {"from": "fs-backend-data", "to": "connect-fe-be", "style": "main"},
+            {"from_group": "fullstack-tracks", "to": "connect-fe-be", "style": "main"},
             {"from": "connect-fe-be", "to": "deployment", "style": "main"},
             {"from": "deployment", "to": "fs-docker-testing", "style": "optional", "from_side": "right", "to_side": "left"},
         ],
         "groups": [
             {
+                "key": "fullstack-tracks",
                 "title": "Parallel tracks: Frontend + Backend",
                 "subtitle": "Learn these side by side or finish one track first, then connect them below.",
                 "x": 148,
@@ -948,14 +947,13 @@ ROADMAPS = {
             {"from": "android-kotlin", "to": "jetpack-compose", "style": "choice"},
             {"from": "flutter-dart", "to": "flutter-ui", "style": "choice"},
             {"from": "react-native-js", "to": "rn-components", "style": "choice"},
-            {"from": "jetpack-compose", "to": "mobile-data-apis", "style": "main"},
-            {"from": "flutter-ui", "to": "mobile-data-apis", "style": "main"},
-            {"from": "rn-components", "to": "mobile-data-apis", "style": "main"},
+            {"from_group": "mobile-paths", "to": "mobile-data-apis", "style": "main"},
             {"from": "mobile-data-apis", "to": "mobile-testing-release", "style": "main"},
             {"from": "mobile-testing-release", "to": "mobile-notifications", "style": "optional", "from_side": "right", "to_side": "left"},
         ],
         "groups": [
             {
+                "key": "mobile-paths",
                 "title": "Choose ONE mobile development path",
                 "subtitle": "Pick Native Android (Kotlin), Flutter (Dart), or React Native (JS)—don't learn all three at once.",
                 "x": 54,
@@ -1047,8 +1045,8 @@ def calculate_roadmap_progress(roadmap, completed_keys):
     }
 
 
-def _edge_path(src, dst, from_side=None, to_side=None, lane_y=None):
-    """Return an orthogonal SVG route, optionally joining a shared fork or merge lane."""
+def _edge_path(src, dst, from_side=None, to_side=None):
+    """Return a direct SVG connector between the edges of two roadmap nodes."""
     if from_side == "right":
         start = (src["x"] + src["w"], src["y"] + src["h"] / 2)
     elif from_side == "left":
@@ -1063,32 +1061,17 @@ def _edge_path(src, dst, from_side=None, to_side=None, lane_y=None):
     else:
         end = (dst["x"] + dst["w"] / 2, dst["y"])
 
-    if lane_y is not None:
-        points = [start, (start[0], lane_y), (end[0], lane_y), end]
-    elif from_side or to_side:
-        if abs(start[1] - end[1]) < 2:
-            points = [start, end]
-        else:
-            lane_x = (start[0] + end[0]) / 2
-            points = [start, (lane_x, start[1]), (lane_x, end[1]), end]
-    elif abs(start[0] - end[0]) < 2 or abs(start[1] - end[1]) < 2:
-        points = [start, end]
-    else:
-        lane_y = (start[1] + end[1]) / 2
-        points = [start, (start[0], lane_y), (end[0], lane_y), end]
-
-    compact_points = [points[0]]
-    for point in points[1:]:
-        if point != compact_points[-1]:
-            compact_points.append(point)
-    commands = [f"M {compact_points[0][0]:.1f} {compact_points[0][1]:.1f}"]
-    commands.extend(f"L {x:.1f} {y:.1f}" for x, y in compact_points[1:])
-    return " ".join(commands)
+    return f"M {start[0]:.1f} {start[1]:.1f} L {end[0]:.1f} {end[1]:.1f}"
 
 
 def build_diagram_data(roadmap, completed_keys):
     """Build render-ready node and SVG edge structures for the visual roadmap."""
     node_map = _node_by_key(roadmap)
+    group_map = {
+        group["key"]: group
+        for group in roadmap.get("groups", [])
+        if group.get("key")
+    }
     progress = calculate_roadmap_progress(roadmap, completed_keys)
     completed = progress["completed_keys"]
 
@@ -1109,46 +1092,24 @@ def build_diagram_data(roadmap, completed_keys):
             }
         )
 
-    raw_edges = roadmap.get("edges", [])
-    outgoing = {}
-    incoming = {}
-    for edge in raw_edges:
-        if edge.get("from_side") or edge.get("to_side"):
-            continue
-        style = edge.get("style", "main")
-        outgoing.setdefault((edge["from"], style), []).append(edge["to"])
-        incoming.setdefault((edge["to"], style), []).append(edge["from"])
-
     edges = []
-    for edge in raw_edges:
-        src = node_map.get(edge["from"])
+    for edge in roadmap.get("edges", []):
+        source_group = edge.get("from_group")
+        src = group_map.get(source_group) if source_group else node_map.get(edge.get("from"))
         dst = node_map.get(edge["to"])
         if not src or not dst:
             continue
         style = edge.get("style", "main")
-        lane_y = None
-        if not edge.get("from_side") and not edge.get("to_side"):
-            targets = outgoing.get((edge["from"], style), [])
-            sources = incoming.get((edge["to"], style), [])
-            if len(targets) > 1:
-                target_top = min(node_map[key]["y"] for key in targets)
-                lane_y = (src["y"] + src["h"] + target_top) / 2
-            elif len(sources) > 1:
-                source_bottom = max(
-                    node_map[key]["y"] + node_map[key]["h"] for key in sources
-                )
-                lane_y = (source_bottom + dst["y"]) / 2
-
         path = _edge_path(
             src,
             dst,
             from_side=edge.get("from_side"),
             to_side=edge.get("to_side"),
-            lane_y=lane_y,
         )
         edges.append(
             {
-                "from": edge["from"],
+                "from": edge.get("from", source_group),
+                "from_group": source_group,
                 "to": edge["to"],
                 "style": style,
                 "path": path,

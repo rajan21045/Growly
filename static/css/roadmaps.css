@@ -526,25 +526,25 @@
 }
 
 .edge-main {
-  stroke: #2f6d4b;
-  stroke-width: 3;
+  stroke: #397756;
+  stroke-width: 2.5;
 }
 
 .edge-choice {
-  stroke: #b27a12;
-  stroke-width: 2.8;
+  stroke: #c88a1e;
+  stroke-width: 2.2;
 }
 
 .edge-parallel {
   stroke: #2f7d76;
-  stroke-width: 2.6;
-  stroke-dasharray: 8 5;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
 }
 
 .edge-optional {
-  stroke: #657ba9;
-  stroke-width: 2.4;
-  stroke-dasharray: 6 5;
+  stroke: #798ec0;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 5;
 }
 
 /* Topic nodes */

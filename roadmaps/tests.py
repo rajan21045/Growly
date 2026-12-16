@@ -182,10 +182,20 @@ class RoadmapAccessTests(TestCase):
         )
         self.assertEqual(progress.completed_stages, [])
 
-    def test_diagram_nodes_and_edges_are_valid(self):
+    def test_diagram_nodes_and_direct_edges_are_valid(self):
         for key, roadmap in ROADMAPS.items():
             diagram = build_diagram_data(roadmap, [])
             nodes = diagram["nodes"]
+            node_map = {node["key"]: node for node in nodes}
+            group_map = {
+                group["key"]: group
+                for group in roadmap.get("groups", [])
+                if group.get("key")
+            }
+            edge_map = {
+                (edge.get("from", edge.get("from_group")), edge["to"]): edge
+                for edge in roadmap["edges"]
+            }
             width = diagram["canvas"]["width"]
             height = diagram["canvas"]["height"]
             for node in nodes:
@@ -203,21 +213,38 @@ class RoadmapAccessTests(TestCase):
                     )
             for edge in diagram["edges"]:
                 tokens = edge["path"].split()
-                previous = None
-                for index in range(0, len(tokens), 3):
-                    command = "M" if index == 0 else "L"
-                    self.assertEqual(
-                        tokens[index], command, f"{key}:{edge['from']}->{edge['to']}"
-                    )
-                    point = (float(tokens[index + 1]), float(tokens[index + 2]))
-                    if previous:
-                        self.assertTrue(
-                            previous[0] == point[0] or previous[1] == point[1],
-                            f"Non-orthogonal edge in {key}: {edge['from']}->{edge['to']}",
-                        )
-                    previous = point
+                self.assertEqual(len(tokens), 6, f"{key}:{edge['from']}->{edge['to']}")
+                self.assertEqual(tokens[0], "M")
+                self.assertEqual(tokens[3], "L")
+                raw_edge = edge_map[(edge["from"], edge["to"])]
+                source = (
+                    group_map[raw_edge["from_group"]]
+                    if raw_edge.get("from_group")
+                    else node_map[edge["from"]]
+                )
+                target = node_map[edge["to"]]
+                expected_start = (
+                    source["x"] + source["w"] if raw_edge.get("from_side") == "right"
+                    else source["x"] if raw_edge.get("from_side") == "left"
+                    else source["x"] + source["w"] / 2,
+                    source["y"] + source["h"] / 2
+                    if raw_edge.get("from_side") in ("left", "right")
+                    else source["y"] + source["h"],
+                )
+                expected_end = (
+                    target["x"] if raw_edge.get("to_side") == "left"
+                    else target["x"] + target["w"] if raw_edge.get("to_side") == "right"
+                    else target["x"] + target["w"] / 2,
+                    target["y"] + target["h"] / 2
+                    if raw_edge.get("to_side") in ("left", "right")
+                    else target["y"],
+                )
+                actual_start = (float(tokens[1]), float(tokens[2]))
+                actual_end = (float(tokens[4]), float(tokens[5]))
+                for actual, expected in zip(actual_start + actual_end, expected_start + expected_end):
+                    self.assertAlmostEqual(actual, expected)
 
-    def test_choice_branches_share_a_clear_fork_lane(self):
+    def test_choice_branches_use_independent_direct_arrows(self):
         diagram = build_diagram_data(ROADMAPS["frontend-web"], [])
         choice_edges = [
             edge
@@ -225,8 +252,12 @@ class RoadmapAccessTests(TestCase):
             if edge["from"] == "git-github" and edge["style"] == "choice"
         ]
         self.assertEqual(len(choice_edges), 3)
-        route_prefixes = [edge["path"].split(" L ", 2)[:2] for edge in choice_edges]
-        self.assertTrue(all(prefix == route_prefixes[0] for prefix in route_prefixes))
+        self.assertEqual(len({edge["path"] for edge in choice_edges}), 3)
+        follow_up_edges = [
+            edge for edge in diagram["edges"] if edge["to"] == "build-testing"
+        ]
+        self.assertEqual(len(follow_up_edges), 1)
+        self.assertEqual(follow_up_edges[0]["from_group"], "frontend-frameworks")
 
     def test_internship_skills_recommend_relevant_roadmap_first(self):
         fe_recs = recommend_roadmaps(["HTML5", "CSS3", "JS"])
