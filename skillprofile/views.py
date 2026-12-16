@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
 
-from .forms import CertificationForm, ProjectForm, SkillForm
+from .forms import CertificationForm, ProfileForm, ProjectForm, SkillForm
 
 # kind -> (form class, related name on the user, max items, label)
 KINDS = {
@@ -32,6 +32,7 @@ def student_required(view):
 
 def _render(request, **forms):
     user = request.user
+    student_profile = Profile.objects.get(user=user)
     skills = sorted(
         user.skills.all(),
         key=lambda s: (not s.is_verified, -(s.verified_score or 0), -s.level, s.name.lower()),
@@ -45,6 +46,7 @@ def _render(request, **forms):
         {"label": "Add a project", "done": bool(projects)},
         {"label": "Add a certification", "done": bool(certifications)},
         {"label": "Get a skill verified by an assessment", "done": bool(verified)},
+        {"label": "Write a short introduction", "done": bool(student_profile.bio)},
     ]
     done = sum(item["done"] for item in checklist)
 
@@ -53,6 +55,7 @@ def _render(request, **forms):
         "skillprofile/profile.html",
         {
             "role": "student",
+            "profile": student_profile,
             "nav_active": "skills",
             "skills": skills,
             "projects": projects,
@@ -63,6 +66,7 @@ def _render(request, **forms):
             "skill_form": forms.get("skill_form") or SkillForm(student=user),
             "project_form": forms.get("project_form") or ProjectForm(),
             "certification_form": forms.get("certification_form") or CertificationForm(),
+            "profile_form": forms.get("profile_form") or ProfileForm(user=user, instance=student_profile),
         },
     )
 
@@ -70,6 +74,19 @@ def _render(request, **forms):
 @student_required
 def skill_profile(request):
     return _render(request)
+
+
+@student_required
+@require_POST
+def edit_profile(request):
+    profile = Profile.objects.get(user=request.user)
+    form = ProfileForm(request.POST, user=request.user, instance=profile)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Your profile details have been updated.")
+        return redirect("skillprofile:profile")
+
+    return _render(request, profile_form=form)
 
 
 @student_required
@@ -84,7 +101,7 @@ def add_item(request, kind):
         return redirect("skillprofile:profile")
 
     form_kwargs = {"student": request.user} if kind == "skill" else {}
-    form = form_class(request.POST, **form_kwargs)
+    form = form_class(request.POST, request.FILES, **form_kwargs)
     if form.is_valid():
         obj = form.save(commit=False)
         obj.student = request.user
