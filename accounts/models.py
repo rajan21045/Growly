@@ -13,6 +13,10 @@ class Profile(models.Model):
         related_name="profile",
     )
     role = models.CharField(max_length=20, choices=Role.choices)
+    headline = models.CharField(max_length=100, blank=True)
+    location = models.CharField(max_length=100, blank=True)
+    bio = models.TextField(blank=True, max_length=500)
+    is_open_to_work = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.user.email} ({self.get_role_display()})"

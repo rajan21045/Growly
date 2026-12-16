@@ -41,6 +41,7 @@ class Project(models.Model):
     description = models.TextField(blank=True)
     tech = models.CharField(max_length=200, blank=True, help_text="Comma-separated, e.g. PHP, MySQL")
     url = models.URLField(blank=True, verbose_name="Link")
+    image = models.ImageField(upload_to="project_images/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -4,80 +4,156 @@
 
 {% block extra_head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}">
+  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=5">
 {% endblock %}
 
 {% block page %}
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">SKILL PROFILE</p>
-      <h1>Show what you can do.</h1>
+  <section class="portfolio-hero" aria-labelledby="portfolio-name">
+    <div class="portfolio-back"><a href="{% url 'accounts:dashboard' %}">← Dashboard</a></div>
+    <div class="portfolio-identity">
+      <div class="portfolio-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.email|slice:":1"|upper }}</div>
+      <div class="portfolio-intro">
+        <p class="eyebrow">STUDENT PROFILE · {{ strength }}% COMPLETE</p>
+        <h1 id="portfolio-name">{{ request.user.get_full_name|default:request.user.email|upper }}</h1>
+        <p class="portfolio-role">{{ profile.headline|default:"Student · Growly community" }}</p>
+        {% if profile.location %}<p class="portfolio-location">{{ profile.location }}</p>{% endif %}
+        <div class="portfolio-status">
+          {% if verified_count %}<span class="portfolio-status-open">Verified builder</span>{% endif %}
+          {% if profile.is_open_to_work %}
+            <span class="portfolio-status-open">Open to internships</span>
+          {% else %}
+            <span>Not currently looking</span>
+          {% endif %}
+        </div>
+      </div>
     </div>
-    <div class="topbar-actions">
-      <a class="btn btn-ghost" href="{% url 'internships:browse' %}">Browse internships</a>
-    </div>
-  </header>
 
-  <section class="stats" aria-label="Summary">
-    <article class="card stat"><p class="stat-label">Skills</p><p class="stat-value">{{ skills|length }}</p><p class="stat-hint">On your profile</p></article>
-    <article class="card stat"><p class="stat-label">Verified</p><p class="stat-value">{{ verified_count }}</p><p class="stat-hint">Proven by assessments</p></article>
-    <article class="card stat"><p class="stat-label">Projects</p><p class="stat-value">{{ projects|length }}</p><p class="stat-hint">Showcased</p></article>
-    <article class="card stat"><p class="stat-label">Certifications</p><p class="stat-value">{{ certifications|length }}</p><p class="stat-hint">Listed</p></article>
+    <p class="portfolio-bio">
+      {% if profile.bio %}
+        {{ profile.bio|linebreaksbr }}
+      {% elif projects %}
+        I build practical projects{% if skills %} with {{ skills|join:", " }}{% endif %} and turn ideas into useful applications.
+      {% else %}
+        I am building my technical profile and preparing for my next internship opportunity.
+      {% endif %}
+    </p>
+
+    <div class="portfolio-skills" aria-label="Skills">
+      {% for s in skills|slice:":8" %}
+        <span>{{ s.name }}</span>
+      {% empty %}
+        <span>Add skills to show your toolkit</span>
+      {% endfor %}
+    </div>
+
+    <div class="portfolio-actions">
+      <a class="portfolio-primary" href="{% url 'internships:browse' %}">Find internships</a>
+      <a class="portfolio-secondary" href="mailto:{{ request.user.email }}">Email</a>
+      <a class="portfolio-secondary" href="{% url 'accounts:dashboard' %}">Dashboard</a>
+      <details class="portfolio-edit" {% if profile_form.errors %}open{% endif %}>
+        <summary>Edit profile</summary>
+        <form method="post" action="{% url 'skillprofile:edit_profile' %}">
+          {% csrf_token %}
+          {% include "skillprofile/_fields.html" with form=profile_form %}
+          <button class="btn btn-primary" type="submit">Save profile</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="portfolio-progress" role="img" aria-label="Profile {{ strength }}% complete" style="--progress: {{ strength }}">
+      <strong>{{ strength }}%</strong>
+    </div>
   </section>
 
-  <section class="card sp-strength" aria-labelledby="strength-title">
-    <div class="sp-ring" role="img" aria-label="Profile {{ strength }}% complete">
-      <svg viewBox="0 0 36 36" aria-hidden="true">
-        <circle class="track" cx="18" cy="18" r="15.9155"></circle>
-        <circle class="value" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="{{ strength }} 100"></circle>
-      </svg>
-      <div class="sp-ring-label"><strong>{{ strength }}%</strong><span>complete</span></div>
+  <section class="portfolio-work" aria-labelledby="work-title">
+    <p class="eyebrow">THE WORK</p>
+    <div class="portfolio-section-head">
+      <h2 id="work-title">What I have shipped.</h2>
+      <details class="portfolio-add" {% if project_form.errors %}open{% endif %}>
+        <summary>Add project</summary>
+        <form method="post" action="{% url 'skillprofile:add' 'project' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "skillprofile/_fields.html" with form=project_form %}
+          <button class="btn btn-primary" type="submit">Add project</button>
+        </form>
+      </details>
     </div>
-    <div class="sp-strength-body">
-      <h2 id="strength-title">Profile strength</h2>
-      <p class="sp-strength-sub">A complete profile helps companies shortlist you faster.</p>
-      <ul class="sp-checks">
-        {% for item in checklist %}
-          <li class="sp-check {% if item.done %}done{% endif %}">
-            <span class="sp-check-dot" aria-hidden="true">✓</span>
-            <span>{{ item.label }}</span>
-          </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
 
-  <div class="two-col">
-    <section class="card" aria-labelledby="skills-title">
-      <div class="sp-head"><h2 id="skills-title">Skills</h2><span class="sp-count">{{ skills|length }}</span></div>
-      <ul class="sp-list">
-        {% for s in skills %}
-          <li class="sp-item">
-            <div class="sp-item-main">
-              <div class="sp-title-row">
-                <h3>{{ s.name }}</h3>
-                <span class="sp-pill">{{ s.get_level_display }}</span>
-                {% if s.is_verified %}
-                  <span class="sp-pill sp-pill-verified">Verified {{ s.verified_score }}/100</span>
-                {% else %}
-                  <span class="sp-pill sp-pill-muted">Self-rated</span>
-                {% endif %}
+    <div class="portfolio-project-grid">
+      {% for p in projects %}
+        <article class="portfolio-project">
+          <div class="portfolio-preview portfolio-preview-{{ forloop.counter|divisibleby:2|yesno:'mint,purple' }}">
+            {% if p.image %}
+              <img class="portfolio-project-image" src="{{ p.image.url }}" alt="{{ p.title }} project preview">
+            {% else %}
+              <div class="preview-window">
+                <div class="preview-bar"><i></i><i></i><i></i><span>PROJECT PREVIEW</span></div>
+                <div class="preview-content">
+                  <span class="preview-kicker">{{ p.title|slice:":24" }}</span>
+                  <strong>{{ p.description|default:p.title|truncatewords:7|title }}</strong>
+                </div>
               </div>
-              {% if s.is_verified %}
-                <progress class="bar" value="{{ s.verified_score }}" max="100" aria-label="{{ s.name }} verified score">{{ s.verified_score }}</progress>
-              {% endif %}
+            {% endif %}
+          </div>
+          <div class="portfolio-project-info">
+            <h3>{{ p.title }}</h3>
+            {% if p.description %}<p>{{ p.description|truncatewords:22 }}</p>{% endif %}
+          </div>
+          <div class="portfolio-project-meta">
+            {% if p.tech_list %}
+              {% for t in p.tech_list|slice:":3" %}<span>{{ t }}</span>{% endfor %}
+            {% else %}
+              <span>Project</span>
+            {% endif %}
+          </div>
+          <div class="portfolio-project-actions">
+            {% if p.url %}
+              <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">View project ↗</a>
+            {% else %}
+              <span>{{ p.title }}</span>
+            {% endif %}
+            <form method="post" action="{% url 'skillprofile:delete' 'project' p.pk %}">
+              {% csrf_token %}
+              <button type="submit" aria-label="Remove {{ p.title }}">Remove</button>
+            </form>
+          </div>
+        </article>
+      {% empty %}
+        <div class="portfolio-empty">
+          <span class="portfolio-empty-icon" aria-hidden="true">✳</span>
+          <p>No projects yet.</p>
+          <span>Add your first project to start building your showcase.</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="portfolio-bottom-grid">
+    <section class="portfolio-panel" aria-labelledby="skills-title">
+      <div class="portfolio-panel-head">
+        <div><p class="eyebrow">TOOLKIT</p><h2 id="skills-title">Skills</h2></div>
+        <span>{{ skills|length }}</span>
+      </div>
+      <div class="portfolio-skill-list">
+        {% for s in skills %}
+          <article class="portfolio-skill">
+            <div>
+              <h3>{{ s.name }}</h3>
+              <p>{{ s.get_level_display }}{% if s.is_verified %} · Verified {{ s.verified_score }}/100{% endif %}</p>
             </div>
+            {% if s.is_verified %}
+              <progress class="bar" value="{{ s.verified_score }}" max="100" aria-label="{{ s.name }} score"></progress>
+            {% endif %}
             <form method="post" action="{% url 'skillprofile:delete' 'skill' s.pk %}">
               {% csrf_token %}
-              <button class="sp-remove" type="submit" aria-label="Remove {{ s.name }}">Remove</button>
+              <button type="submit" aria-label="Remove {{ s.name }}">×</button>
             </form>
-          </li>
+          </article>
         {% empty %}
-          <li><p class="empty">No skills yet. Add the technologies you know.</p></li>
+          <p class="portfolio-empty-inline">No skills yet.</p>
         {% endfor %}
-      </ul>
-
-      <details class="sp-add" {% if skill_form.errors %}open{% endif %}>
+      </div>
+      <details class="portfolio-add portfolio-add-inline" {% if skill_form.errors %}open{% endif %}>
         <summary>Add a skill</summary>
         <form method="post" action="{% url 'skillprofile:add' 'skill' %}">
           {% csrf_token %}
@@ -87,67 +163,36 @@
       </details>
     </section>
 
-    <div class="stack">
-      <section class="card" aria-labelledby="projects-title">
-        <div class="sp-head"><h2 id="projects-title">Projects</h2><span class="sp-count">{{ projects|length }}</span></div>
-        <ul class="sp-list">
-          {% for p in projects %}
-            <li class="sp-item">
-              <div class="sp-item-main">
-                <div class="sp-title-row"><h3>{{ p.title }}</h3></div>
-                {% if p.description %}<p>{{ p.description }}</p>{% endif %}
-                {% if p.tech_list %}<div class="sp-tags">{% for t in p.tech_list %}<span class="chip">{{ t }}</span>{% endfor %}</div>{% endif %}
-                {% if p.url %}<p><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">View project →</a></p>{% endif %}
-              </div>
-              <form method="post" action="{% url 'skillprofile:delete' 'project' p.pk %}">
-                {% csrf_token %}
-                <button class="sp-remove" type="submit" aria-label="Remove {{ p.title }}">Remove</button>
-              </form>
-            </li>
-          {% empty %}
-            <li><p class="empty">No projects yet. A real project says more than a skill tag.</p></li>
-          {% endfor %}
-        </ul>
-
-        <details class="sp-add" {% if project_form.errors %}open{% endif %}>
-          <summary>Add a project</summary>
-          <form method="post" action="{% url 'skillprofile:add' 'project' %}">
-            {% csrf_token %}
-            {% include "skillprofile/_fields.html" with form=project_form %}
-            <button class="btn btn-primary" type="submit">Add project</button>
-          </form>
-        </details>
-      </section>
-
-      <section class="card" aria-labelledby="certs-title">
-        <div class="sp-head"><h2 id="certs-title">Certifications</h2><span class="sp-count">{{ certifications|length }}</span></div>
-        <ul class="sp-list">
-          {% for c in certifications %}
-            <li class="sp-item">
-              <div class="sp-item-main">
-                <div class="sp-title-row"><h3>{{ c.name }}</h3></div>
-                <p>{{ c.issuer }} · {{ c.year }}</p>
-                {% if c.url %}<p><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">View credential →</a></p>{% endif %}
-              </div>
-              <form method="post" action="{% url 'skillprofile:delete' 'certification' c.pk %}">
-                {% csrf_token %}
-                <button class="sp-remove" type="submit" aria-label="Remove {{ c.name }}">Remove</button>
-              </form>
-            </li>
-          {% empty %}
-            <li><p class="empty">No certifications yet.</p></li>
-          {% endfor %}
-        </ul>
-
-        <details class="sp-add" {% if certification_form.errors %}open{% endif %}>
-          <summary>Add a certification</summary>
-          <form method="post" action="{% url 'skillprofile:add' 'certification' %}">
-            {% csrf_token %}
-            {% include "skillprofile/_fields.html" with form=certification_form %}
-            <button class="btn btn-primary" type="submit">Add certification</button>
-          </form>
-        </details>
-      </section>
-    </div>
+    <section class="portfolio-panel" aria-labelledby="certs-title">
+      <div class="portfolio-panel-head">
+        <div><p class="eyebrow">CREDENTIALS</p><h2 id="certs-title">Certifications</h2></div>
+        <span>{{ certifications|length }}</span>
+      </div>
+      <div class="portfolio-cert-list">
+        {% for c in certifications %}
+          <article>
+            <div>
+              <h3>{{ c.name }}</h3>
+              <p>{{ c.issuer }} · {{ c.year }}</p>
+              {% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">View credential ↗</a>{% endif %}
+            </div>
+            <form method="post" action="{% url 'skillprofile:delete' 'certification' c.pk %}">
+              {% csrf_token %}
+              <button type="submit" aria-label="Remove {{ c.name }}">×</button>
+            </form>
+          </article>
+        {% empty %}
+          <p class="portfolio-empty-inline">No certifications yet.</p>
+        {% endfor %}
+      </div>
+      <details class="portfolio-add portfolio-add-inline" {% if certification_form.errors %}open{% endif %}>
+        <summary>Add a certification</summary>
+        <form method="post" action="{% url 'skillprofile:add' 'certification' %}">
+          {% csrf_token %}
+          {% include "skillprofile/_fields.html" with form=certification_form %}
+          <button class="btn btn-primary" type="submit">Add certification</button>
+        </form>
+      </details>
+    </section>
   </div>
 {% endblock %}
