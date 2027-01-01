@@ -1,11 +1,20 @@
 <div class="two-col">
   <section class="card">
-    <div class="card-head"><h2>Companies awaiting approval</h2><a href="#">See all</a></div>
+    <div class="card-head"><h2>Companies awaiting approval</h2></div>
     {% for c in pending_companies %}
       <article class="list-row">
         <span class="tile" aria-hidden="true">{{ c.name|slice:":1" }}</span>
         <div class="grow"><h3>{{ c.name }}</h3><p class="meta">{{ c.email }} · Registered {{ c.registered_on|date:"M j" }}</p></div>
-        <div class="row-end"><a class="btn btn-small" href="#">Approve</a><a class="btn btn-small btn-ghost" href="#">Reject</a></div>
+        <div class="row-end">
+          <form method="post" action="{% url 'accounts:approve_company' c.id %}">
+            {% csrf_token %}
+            <button class="btn btn-small" type="submit">Approve</button>
+          </form>
+          <form method="post" action="{% url 'accounts:reject_company' c.id %}">
+            {% csrf_token %}
+            <button class="btn btn-small btn-ghost" type="submit">Reject</button>
+          </form>
+        </div>
       </article>
     {% empty %}
       <p class="empty">No companies waiting for review.</p>

@@ -49,6 +49,41 @@ class ApplicationUpdateForm(forms.ModelForm):
             raise forms.ValidationError("Enter a score between 0 and 100.")
         return score
 
+    def clean_stage(self):
+        stage = self.cleaned_data["stage"]
+        if not self.instance.pk:
+            return stage
+
+        current = Application.objects.get(pk=self.instance.pk).stage
+        allowed_next = {
+            Application.Stage.APPLIED: {
+                Application.Stage.TEST_ASSIGNED,
+                Application.Stage.REJECTED,
+            },
+            Application.Stage.TEST_ASSIGNED: {
+                Application.Stage.TEST_COMPLETED,
+                Application.Stage.REJECTED,
+            },
+            Application.Stage.TEST_COMPLETED: {
+                Application.Stage.SHORTLISTED,
+                Application.Stage.REJECTED,
+            },
+            Application.Stage.SHORTLISTED: {
+                Application.Stage.INTERVIEW,
+                Application.Stage.REJECTED,
+            },
+            Application.Stage.INTERVIEW: {
+                Application.Stage.SELECTED,
+                Application.Stage.REJECTED,
+            },
+        }
+        if stage != current and stage not in allowed_next.get(current, set()):
+            raise forms.ValidationError(
+                f"Applications cannot move from {dict(Application.Stage.choices)[current]} "
+                f"to {dict(Application.Stage.choices)[stage]}."
+            )
+        return stage
+
 
 class InterviewForm(forms.ModelForm):
     class Meta:

@@ -55,7 +55,7 @@ class AccountFlowTests(TestCase):
         self.assertRedirects(response, reverse("accounts:dashboard"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Your company account is ready.", mail.outbox[0].body)
-        self.assertIn("An admin will review and approve it.", mail.outbox[0].body)
+        self.assertIn("Our team will review and approve it.", mail.outbox[0].body)
         self.assertNotIn("Your student account is ready.", mail.outbox[0].body)
 
     @patch("accounts.views.send_mail", side_effect=SMTPException("SMTP unavailable"))
@@ -135,6 +135,39 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Administrator account")
+
+    def test_admin_can_approve_and_reject_company_profiles(self):
+        admin = get_user_model().objects.create_superuser(
+            username="admin@example.com",
+            email="admin@example.com",
+            password="Bright-River-47!",
+        )
+        owner = get_user_model().objects.create_user(
+            username="owner@example.com",
+            email="owner@example.com",
+            password="Bright-River-47!",
+        )
+        approved = Company.objects.create(owner=owner, name="Approved Co")
+        second_owner = get_user_model().objects.create_user(
+            username="second@example.com",
+            email="second@example.com",
+            password="Bright-River-47!",
+        )
+        rejected = Company.objects.create(owner=second_owner, name="Rejected Co")
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("accounts:approve_company", args=[approved.pk]),
+        )
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        approved.refresh_from_db()
+        self.assertTrue(approved.is_approved)
+
+        response = self.client.post(
+            reverse("accounts:reject_company", args=[rejected.pk]),
+        )
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+        self.assertFalse(Company.objects.filter(pk=rejected.pk).exists())
 
 
 class DashboardSkillMatchTests(TestCase):

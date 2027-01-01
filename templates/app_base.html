@@ -22,8 +22,6 @@
       {% if role == "student" %}
       <a class="nav-link {% if nav_active == 'internships' %}active{% endif %}"
         href="{% url 'internships:browse' %}">Internships</a>
-      <a class="nav-link" href="#">Practice</a>
-      <a class="nav-link" href="#">Assessments</a>
       <a class="nav-link {% if nav_active == 'roadmaps' %}active{% endif %}" href="{% url 'roadmaps:index' %}">Roadmaps</a>
       <a class="nav-link {% if nav_active == 'applications' %}active{% endif %}" href="{% url 'internships:my_applications' %}">My applications</a>
       <a class="nav-link {% if nav_active == 'skills' %}active{% endif %}" href="{% url 'skillprofile:profile' %}">Skill
@@ -34,17 +32,13 @@
         href="{% url 'internships:manage_internships' %}">Internships</a>
       <a class="nav-link {% if nav_active == 'applicants' %}active{% endif %}"
         href="{% url 'internships:applicants' %}">Applicants</a>
-      <a class="nav-link" href="#">Assessments</a>
-      <a class="nav-link" href="#">Interviews</a>
       <a class="nav-link {% if nav_active == 'company_profile' %}active{% endif %}"
         href="{% url 'internships:company_profile' %}">Company profile</a>
       {% else %}
-      <a class="nav-link" href="#">Users</a>
-      <a class="nav-link" href="#">Companies</a>
+      <a class="nav-link" href="{% url 'admin:auth_user_changelist' %}">Users</a>
+      <a class="nav-link" href="{% url 'admin:internships_company_changelist' %}">Companies</a>
       <a class="nav-link {% if nav_active == 'internships' %}active{% endif %}"
         href="{% url 'internships:browse' %}">Internships</a>
-      <a class="nav-link" href="#">Question bank</a>
-      <a class="nav-link" href="#">Reports</a>
       {% endif %}
     </nav>
 

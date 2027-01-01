@@ -5,17 +5,15 @@
   <header class="topbar">
     <div>
       <p class="eyebrow">{% if profile %}{{ profile.get_role_display|upper }}{% else %}ADMINISTRATOR{% endif %} DASHBOARD</p>
-      <h1>Welcome back, {{ request.user.first_name }}.</h1>
+      <h1>Welcome back, {% if profile %}{{ request.user.first_name }}{% else %}Administrator account{% endif %}.</h1>
     </div>
     <div class="topbar-actions">
       {% if role == "student" %}
         <a class="btn btn-primary" href="{% url 'internships:browse' %}">Browse internships</a>
-        <a class="btn btn-ghost" href="#">Practice coding</a>
       {% elif role == "company" %}
         <a class="btn btn-primary" href="{% url 'internships:internship_create' %}">Post an internship</a>
-        <a class="btn btn-ghost" href="#">Create assessment</a>
       {% else %}
-        <a class="btn btn-primary" href="#">Review approvals</a>
+        <a class="btn btn-primary" href="{% url 'admin:index' %}">Open admin</a>
       {% endif %}
     </div>
   </header>

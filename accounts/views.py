@@ -8,9 +8,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.mail import send_mail
 from django.db.models import Avg, Count
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from internships.models import Application, Company, Internship, Interview
 from roadmaps.content import ROADMAPS, calculate_roadmap_progress
@@ -259,7 +260,14 @@ def student_context(user, profile):
             }
             for a in applications[:10]
         ],
-        "skills": [],  # filled in once the coding-assessment module exists
+        "skills": [
+            {
+                "name": skill.name,
+                "score": skill.verified_score,
+                "verified": skill.is_verified,
+            }
+            for skill in Skill.objects.filter(student=user, verified_score__isnull=False).order_by("-verified_score")
+        ],
     }
 
 
@@ -331,7 +339,8 @@ def admin_context(user, profile):
             {"label": "Applications", "value": Application.objects.filter(applied_at__gte=week_ago).count(), "hint": "This week"},
         ],
         "pending_companies": [
-            {"name": c.name, "email": c.owner.email, "registered_on": c.created_at} for c in pending
+            {"id": c.id, "name": c.name, "email": c.owner.email, "registered_on": c.created_at}
+            for c in pending
         ],
         "problems": [],  # filled in once the question bank exists
         "activity": [
@@ -354,3 +363,35 @@ def dashboard(request):
     ctx = builders.get(role, admin_context)(request.user, profile)
     ctx.update({"role": role, "profile": profile})
     return render(request, "accounts/dashboard.html", ctx)
+
+
+def _staff_required(user):
+    return user.is_active and (user.is_staff or user.is_superuser)
+
+
+@login_required
+@require_POST
+def approve_company(request, pk):
+    if not _staff_required(request.user):
+        messages.error(request, "Administrator access is required.")
+        return redirect("accounts:dashboard")
+
+    company = get_object_or_404(Company, pk=pk)
+    company.is_approved = True
+    company.save(update_fields=["is_approved"])
+    messages.success(request, f"{company.name} has been approved.")
+    return redirect("accounts:dashboard")
+
+
+@login_required
+@require_POST
+def reject_company(request, pk):
+    if not _staff_required(request.user):
+        messages.error(request, "Administrator access is required.")
+        return redirect("accounts:dashboard")
+
+    company = get_object_or_404(Company, pk=pk)
+    name = company.name
+    company.delete()
+    messages.success(request, f"{name}'s company profile was rejected.")
+    return redirect("accounts:dashboard")
