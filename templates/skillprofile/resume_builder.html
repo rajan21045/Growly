@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Resume builder | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=7">{% endblock %}
+{% block page %}
+  <header class="resume-toolbar"><div><a class="resume-back" href="{% url 'skillprofile:profile' %}">← Back to profile</a><p class="eyebrow">YOUR WORK, CLEARLY PRESENTED</p><h1>Resume builder</h1><p>Build a concise developer resume from the details already on your Growly profile.</p></div><button class="btn btn-primary no-print" type="button" onclick="window.print()">Download / print PDF</button></header>
+  <div class="resume-builder-layout">
+    <article class="resume-paper" aria-label="Resume preview">
+      <header class="resume-paper-header"><h2>{{ request.user.get_full_name|default:request.user.email }}</h2><p>{{ profile.headline|default:"Developer" }}{% if profile.location %} · {{ profile.location }}{% endif %}</p><div class="resume-contact"><a href="mailto:{{ request.user.email }}">{{ request.user.email }}</a>{% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}{% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}{% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}">Portfolio</a>{% endif %}</div></header>
+      {% if profile.bio %}<section><h3>Profile</h3><p>{{ profile.bio }}</p></section>{% endif %}
+      {% if profile.education %}<section><h3>Education</h3><p>{{ profile.education|linebreaksbr }}</p></section>{% endif %}
+      {% if skills %}<section><h3>Skills</h3><p>{% for item in skills %}{{ item.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
+      {% if experiences %}<section><h3>Work experience</h3>{% for item in experiences %}<div class="resume-entry"><div><strong>{{ item.title }}</strong> · {{ item.company }}{% if item.location %}, {{ item.location }}{% endif %}</div><span>{{ item.start_date|date:"M Y" }} – {% if item.is_current %}Present{% elif item.end_date %}{{ item.end_date|date:"M Y" }}{% endif %}</span>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>{% endfor %}</section>{% endif %}
+      {% if projects %}<section><h3>Projects</h3>{% for item in projects|slice:":4" %}<div class="resume-entry"><strong>{{ item.title }}</strong>{% if item.tech %}<span> · {{ item.tech }}</span>{% endif %}{% if item.description %}<p>{{ item.description }}</p>{% endif %}{% if item.url %}<a href="{{ item.url }}">{{ item.url }}</a>{% endif %}</div>{% endfor %}</section>{% endif %}
+      {% if earned_certifications or manual_certifications %}<section><h3>Certifications</h3>{% for item in earned_certifications %}<p>{{ item.certificate_name }} · Growly · {{ item.completed_at|date:"Y" }}</p>{% endfor %}{% for item in manual_certifications %}<p>{{ item.name }} · {{ item.issuer }} · {{ item.year }}</p>{% endfor %}</section>{% endif %}
+      {% if not profile.education and not skills and not experiences and not projects %}<div class="resume-empty no-print"><strong>Your resume preview is ready to fill.</strong><span>Add education, skills, experience, and projects to your profile, then come back here.</span><a href="{% url 'skillprofile:profile' %}">Edit profile details →</a></div>{% endif %}
+    </article>
+    <aside class="resume-tips no-print"><p class="eyebrow">QUICK CHECK</p><h2>Make every line count</h2><ul><li>Keep it to one page, with education, skills, and projects near the top.</li><li>Choose 3–4 strong projects. Say what you built, which technologies you used, and link to GitHub or a live demo.</li><li>List only skills you can explain in an interview.</li><li>If you imported a file, check every section because imports can put text in the wrong place.</li></ul><a class="btn btn-ghost" href="{% url 'skillprofile:profile' %}">Update profile information</a><p class="resume-print-note">Use “Download / print PDF” and choose “Save as PDF” in your browser’s print dialog.</p></aside>
+  </div>
+{% endblock %}

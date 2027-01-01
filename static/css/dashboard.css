@@ -14,58 +14,9 @@
   --shadow: 0 1px 2px rgb(38 58 43 / 5%), 0 10px 28px rgb(38 58 43 / 5%);
 }
 
-/* Theme values are shared across page stylesheets through the same tokens. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --green: #8fd3a5;
-  --green-dark: #b5ebc5;
-  --forest: #14251c;
-  --forest-deep: #14251c;
-  --lime: #31553c;
-  --muted: #b1beb4;
-  --line: #35483b;
-  --ink: #edf5ee;
-  --surface: #202e25;
-  --canvas: #111a14;
-  --shadow: 0 10px 28px rgb(0 0 0 / 20%);
-}
-
-.theme-toggle {
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-}
-.theme-toggle:hover { background: rgb(255 255 255 / 8%); }
 button, .btn, .nav-link { -webkit-tap-highlight-color: transparent; }
 button:active, .btn:active { transform: translateY(1px) scale(0.99); }
 :focus-visible { outline: 3px solid #83bce8; outline-offset: 3px; }
-:root[data-theme="dark"] .card,
-:root[data-theme="dark"] .portfolio-panel,
-:root[data-theme="dark"] .portfolio-work,
-:root[data-theme="dark"] .portfolio-add form,
-:root[data-theme="dark"] .portfolio-edit form {
-  color: var(--ink);
-  background-color: var(--surface);
-  border-color: var(--line);
-}
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] select,
-:root[data-theme="dark"] textarea {
-  color: var(--ink);
-  background-color: #17231b;
-  border-color: var(--line);
-}
-:root[data-theme="dark"] .message { color: var(--ink); background: #293b2f; }
-:root[data-theme="dark"] .message.success { background: #234834; }
-:root[data-theme="dark"] .message.error { background: #512c2c; }
-:root[data-theme="dark"] .message.info { background: #263c58; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

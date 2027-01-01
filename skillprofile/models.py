@@ -73,3 +73,22 @@ class Certification(models.Model):
 
     def __str__(self):
         return f"{self.name} · {self.issuer}"
+
+
+class WorkExperience(models.Model):
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="work_experiences")
+    title = models.CharField(max_length=120)
+    company = models.CharField(max_length=150)
+    location = models.CharField(max_length=120, blank=True)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    is_current = models.BooleanField(default=False)
+    description = models.TextField(blank=True, max_length=1200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_current", "-start_date", "-id"]
+        indexes = [models.Index(fields=["student", "-start_date"], name="experience_student_date_idx")]
+
+    def __str__(self):
+        return f"{self.title} at {self.company}"

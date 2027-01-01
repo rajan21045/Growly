@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Assessment result | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <section class="card cert-result-card{% if attempt.passed %} passed{% else %} not-passed{% endif %}">
+    <span class="cert-result-icon" aria-hidden="true">{% if attempt.passed %}✓{% else %}↻{% endif %}</span>
+    <p class="eyebrow">{{ certification.skill }} ASSESSMENT RESULT</p>
+    <h1>{% if attempt.passed %}You’re certified!{% else %}Keep practicing{% endif %}</h1>
+    <p>{% if attempt.passed %}You passed {{ certification.title }}. Your certificate is ready to view, print, or save as a PDF.{% else %}You scored {{ attempt.score }}%. The pass mark is {{ certification.pass_percent }}%. Review the topics and take another attempt when you feel ready.{% endif %}</p>
+    <div class="cert-score"><strong>{{ attempt.score }}%</strong><span>Your score</span></div>
+    <div class="cert-result-actions">{% if attempt.passed %}<a class="btn btn-primary" href="{% url 'roadmaps:certificate' attempt.certificate_code %}">View certificate</a>{% else %}<a class="btn btn-primary" href="{% url 'roadmaps:certification_detail' attempt.certification_key %}">Try again</a>{% endif %}<a class="btn btn-ghost" href="{% url 'roadmaps:certifications' %}">All certifications</a></div>
+  </section>
+{% endblock %}

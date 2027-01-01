@@ -1,11 +1,12 @@
 /* Shared styles for list/detail pages built on app_base.html */
 
 /* Flash messages */
-.messages { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.message { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #eef1ed; color: #35433a; }
+.messages { position: fixed; z-index: 100; top: 22px; right: 22px; display: grid; width: min(380px, calc(100vw - 32px)); gap: 9px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.message { padding: 14px 17px; border: 1px solid #dfe8dc; border-radius: 13px; box-shadow: 0 12px 30px rgb(22 39 28 / 15%); font-size: 13px; font-weight: 650; background: #fff; color: #35433a; pointer-events: auto; }
 .message.success { color: #1f5a37; background: #e2f2e6; }
 .message.error { color: #8f2a24; background: #fbe6e4; }
 .message.info { color: #1d4f91; background: #e3eefb; }
+@media (max-width: 600px) { .messages { top: 10px; right: 10px; width: calc(100vw - 20px); } }
 
 /* Filters */
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 18px 22px; }

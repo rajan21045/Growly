@@ -4,12 +4,12 @@
 
 {% block extra_head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=7">
 {% endblock %}
 
 {% block page %}
   <section class="portfolio-hero" aria-labelledby="portfolio-name">
-    <div class="portfolio-back"><a href="{% url 'accounts:dashboard' %}">← Dashboard</a></div>
+    <div class="portfolio-back"><a href="{% url 'accounts:dashboard' %}"> Dashboard</a></div>
     <div class="portfolio-identity">
       <div class="portfolio-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.email|slice:":1"|upper }}</div>
       <div class="portfolio-intro">
@@ -26,6 +26,12 @@
           {% endif %}
         </div>
       </div>
+    </div>
+
+    <div class="portfolio-social-links" aria-label="Profile links">
+      {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}
+      {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}
+      {% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>{% endif %}
     </div>
 
     <p class="portfolio-bio">
@@ -48,6 +54,7 @@
 
     <div class="portfolio-actions">
       <a class="portfolio-primary" href="{% url 'internships:browse' %}">Find internships</a>
+      <a class="portfolio-secondary" href="{% url 'skillprofile:resume' %}">Resume builder</a>
       <a class="portfolio-secondary" href="mailto:{{ request.user.email }}">Email</a>
       <a class="portfolio-secondary" href="{% url 'accounts:dashboard' %}">Dashboard</a>
       <details class="portfolio-edit" {% if profile_form.errors %}open{% endif %}>
@@ -62,6 +69,23 @@
 
     <div class="portfolio-progress" role="img" aria-label="Profile {{ strength }}% complete" style="--progress: {{ strength }}">
       <strong>{{ strength }}%</strong>
+    </div>
+  </section>
+
+  <section class="portfolio-activity" aria-labelledby="activity-title">
+    <div class="activity-panel-heading">
+      <div><p class="eyebrow">SMALL STEPS ADD UP</p><h2 id="activity-title">Learning activity</h2><p>Every topic or project you complete adds a day to your learning story.</p></div>
+      <div class="streak-stats">
+        <article class="streak-stat streak-current"><span aria-hidden="true">🔥</span><div><strong>{{ streak.current }}</strong><span>day current streak</span></div></article>
+        <article class="streak-stat"><span aria-hidden="true">✦</span><div><strong>{{ streak.longest }}</strong><span>day best streak</span></div></article>
+      </div>
+    </div>
+    <div class="activity-calendar-wrap">
+      <div class="activity-calendar-label"><strong>Last 12 months</strong><span>{{ streak.active_days }} active day{{ streak.active_days|pluralize }}</span></div>
+      <div class="activity-calendar" role="img" aria-label="Learning activity over the last twelve months">
+        {% for day in streak.days %}<span class="activity-cell activity-level-{{ day.level }}{% if day.outside %} activity-outside{% endif %}" title="{{ day.date|date:'M j, Y' }}: {{ day.count }} learning activit{{ day.count|pluralize:'y,ies' }}"></span>{% endfor %}
+      </div>
+      <div class="activity-legend"><span>Less</span><i class="activity-level-0"></i><i class="activity-level-1"></i><i class="activity-level-2"></i><i class="activity-level-3"></i><span>More</span></div>
     </div>
   </section>
 
@@ -128,6 +152,36 @@
     </div>
   </section>
 
+  <section class="portfolio-work-experience" aria-labelledby="experience-title">
+    <div class="portfolio-section-head">
+      <div><p class="eyebrow">WHERE I HAVE CONTRIBUTED</p><h2 id="experience-title">Work Experience</h2></div>
+      <details class="portfolio-add" {% if experience_form.errors %}open{% endif %}>
+        <summary>Add experience</summary>
+        <form method="post" action="{% url 'skillprofile:add_experience' %}">
+          {% csrf_token %}
+          {% include "skillprofile/_fields.html" with form=experience_form %}
+          <button class="btn btn-primary" type="submit">Add experience</button>
+        </form>
+      </details>
+    </div>
+    <div class="experience-list">
+      {% for experience in experiences %}
+        <article class="experience-card">
+          <span class="experience-mark" aria-hidden="true">{{ experience.company|slice:":1"|upper }}</span>
+          <div class="experience-copy"><h3>{{ experience.title }}</h3><p class="experience-company">{{ experience.company }}{% if experience.location %} · {{ experience.location }}{% endif %}</p><p class="experience-dates">{{ experience.start_date|date:"M Y" }} – {% if experience.is_current %}Present{% elif experience.end_date %}{{ experience.end_date|date:"M Y" }}{% else %}End date not set{% endif %}</p>{% if experience.description %}<p class="experience-description">{{ experience.description|linebreaksbr }}</p>{% endif %}</div>
+          <form method="post" action="{% url 'skillprofile:delete_experience' experience.pk %}">{% csrf_token %}<button class="experience-remove" type="submit" aria-label="Remove {{ experience.title }} at {{ experience.company }}">Remove</button></form>
+        </article>
+      {% empty %}<div class="experience-empty"><strong>Your experience goes here.</strong><span>Add internships, volunteer work, freelance projects, or campus roles.</span></div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="profile-badges" aria-labelledby="badges-title">
+    <div class="portfolio-section-head"><div><p class="eyebrow">MILESTONES WORTH CELEBRATING</p><h2 id="badges-title">My Badges</h2></div><a class="badge-see-certs" href="{% url 'roadmaps:certifications' %}">Explore certifications →</a></div>
+    <div class="badge-grid">
+      {% for badge in badges %}<article class="profile-badge{% if not badge.earned %} is-locked{% endif %}"><span class="profile-badge-icon" aria-hidden="true">{{ badge.icon }}</span><div><h3>{{ badge.name }}</h3><p>{{ badge.description }}</p></div><span class="badge-state">{% if badge.earned %}Earned{% else %}Keep going{% endif %}</span></article>{% endfor %}
+    </div>
+  </section>
+
   <div class="portfolio-bottom-grid">
     <section class="portfolio-panel" aria-labelledby="skills-title">
       <div class="portfolio-panel-head">
@@ -165,10 +219,13 @@
 
     <section class="portfolio-panel" aria-labelledby="certs-title">
       <div class="portfolio-panel-head">
-        <div><p class="eyebrow">CREDENTIALS</p><h2 id="certs-title">Certifications</h2></div>
-        <span>{{ certifications|length }}</span>
+        <div><p class="eyebrow">SKILLS YOU HAVE PROVED</p><h2 id="certs-title">My Certifications</h2></div>
+        <a href="{% url 'roadmaps:certifications' %}">Earn a certificate</a>
       </div>
       <div class="portfolio-cert-list">
+        {% for c in earned_certifications %}
+          <article class="earned-cert-card"><div class="earned-cert-seal" aria-hidden="true">✓</div><div><h3>{{ c.certificate_name }}</h3><p>Growly Skills Certification · {{ c.completed_at|date:"M Y" }}</p><a href="{% url 'roadmaps:certificate' c.certificate_code %}">View certificate</a></div></article>
+        {% endfor %}
         {% for c in certifications %}
           <article>
             <div>
@@ -182,7 +239,7 @@
             </form>
           </article>
         {% empty %}
-          <p class="portfolio-empty-inline">No certifications yet.</p>
+          {% if not earned_certifications %}<p class="portfolio-empty-inline">No certifications yet. Pass a free skills assessment to earn your first certificate.</p>{% endif %}
         {% endfor %}
       </div>
       <details class="portfolio-add portfolio-add-inline" {% if certification_form.errors %}open{% endif %}>

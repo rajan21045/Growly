@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Practice problems | Growly Community{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <header class="topbar resource-heading"><div><p class="eyebrow">PRACTICE TOGETHER</p><h1>Coding problems</h1><p class="meta">Short, original practice prompts for the languages in your learning path.</p></div></header>
+  <nav class="roadmap-view-tabs" aria-label="Community sections"><a href="{% url 'roadmaps:community_people' %}">People</a><a class="active" aria-current="page" href="{% url 'roadmaps:community_problems' %}">Practice problems</a></nav>
+  <form class="card guide-filters" method="get"><label class="guide-search"><span>Search problems</span><input type="search" name="q" value="{{ query }}" placeholder="Title, topic, or concept"></label><label class="guide-category"><span>Language</span><select name="language">{% for item in languages %}<option value="{{ item }}"{% if item == language %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label><button class="btn btn-primary" type="submit">Search</button></form>
+  <p class="resource-results">{{ problems|length }} problem{{ problems|length|pluralize }} · {{ language }}</p>
+  <section class="problem-card-grid">{% for problem in problems %}<article class="card community-problem-card"><div class="resource-card-top"><span class="resource-tag">{{ problem.language }}</span><span class="problem-difficulty problem-difficulty-{{ problem.difficulty|lower }}">{{ problem.difficulty }}</span></div><p class="project-card-topic">{{ problem.topic }}</p><h2><a href="{% url 'roadmaps:community_problem_detail' problem.slug %}">{{ problem.title }}</a></h2><p>{{ problem.summary }}</p><div class="community-skill-tags">{% for tag in problem.tags %}<span>{{ tag }}</span>{% endfor %}</div><a class="resource-card-cta" href="{% url 'roadmaps:community_problem_detail' problem.slug %}">Open problem <span aria-hidden="true">→</span></a></article>{% empty %}<div class="card resource-empty"><h2>No problems found</h2><p>Try a different search.</p></div>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Community | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <header class="topbar resource-heading"><div><p class="eyebrow">LEARN WITH OTHERS</p><h1>Community</h1><p class="meta">Find learners by name, location, or programming skill.</p></div></header>
+  <nav class="roadmap-view-tabs" aria-label="Community sections"><a class="active" aria-current="page" href="{% url 'roadmaps:community_people' %}">People</a><a href="{% url 'roadmaps:community_problems' %}">Practice problems</a></nav>
+  <form class="card guide-filters community-filters" method="get"><label class="guide-search"><span>Name, location, or skill</span><input type="search" name="q" value="{{ query }}" placeholder="Search learners"></label><label class="guide-category"><span>Programming language</span><input type="search" name="skill" value="{{ skill }}" placeholder="e.g. C, Python"></label><button class="btn btn-primary" type="submit">Find people</button>{% if query or skill %}<a class="btn btn-ghost" href="{% url 'roadmaps:community_people' %}">Clear</a>{% endif %}</form>
+  <section class="community-people-grid" aria-label="Learners">
+    {% for person in people %}
+      <article class="card community-person-card"><div class="community-person-avatar" aria-hidden="true">{{ person.user.first_name|default:"G"|slice:":1"|upper }}</div><div class="community-person-main"><h2><a href="{% url 'roadmaps:community_person' person.user_id %}">{{ person.user.get_full_name|default:"Growly learner" }}</a></h2><p>{{ person.headline|default:"Growly learner" }}{% if person.location %} · {{ person.location }}{% endif %}</p><div class="community-skill-tags">{% for item in person.user.skills.all|slice:":5" %}<span>{{ item.name }}</span>{% empty %}<span>Still adding skills</span>{% endfor %}</div></div><a class="community-open-link" href="{% url 'roadmaps:community_person' person.user_id %}" aria-label="View {{ person.user.get_full_name|default:'Growly learner' }} profile">View profile →</a></article>
+    {% empty %}<div class="card resource-empty"><h2>No learners found</h2><p>Try another name or programming language.</p></div>{% endfor %}
+  </section>
+{% endblock %}

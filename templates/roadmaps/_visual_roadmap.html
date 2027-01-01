@@ -149,6 +149,7 @@
         <div data-detail-project-wrap hidden>
           <p class="detail-section-title">Practice idea</p>
           <p class="detail-project" data-detail-project></p>
+          <a class="project-plan-link" data-detail-project-link href="#">Open project brief <span aria-hidden="true">→</span></a>
         </div>
 
         <form class="detail-toggle-form" method="post" action="{{ update_stage_url }}" data-detail-form>
@@ -192,4 +193,4 @@
 </div>
 
 {{ nodes_payload|json_script:"roadmap-nodes-data" }}
-<script src="{% static 'js/roadmaps.js' %}"></script>
+<script src="{% static 'js/roadmaps.js' %}?v=20270101-4"></script>

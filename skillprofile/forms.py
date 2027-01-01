@@ -2,7 +2,7 @@ from django import forms
 
 from accounts.models import Profile
 
-from .models import Certification, Project, Skill
+from .models import Certification, Project, Skill, WorkExperience
 
 
 class ProfileForm(forms.ModelForm):
@@ -11,7 +11,7 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ["first_name", "last_name", "headline", "location", "bio", "is_open_to_work"]
+        fields = ["first_name", "last_name", "headline", "location", "bio", "education", "github_url", "linkedin_url", "portfolio_url", "is_open_to_work"]
         widgets = {
             "headline": forms.TextInput(attrs={"placeholder": "e.g. BCA student & Flutter developer"}),
             "location": forms.TextInput(attrs={"placeholder": "e.g. Gaidakot, Nepal"}),
@@ -22,6 +22,10 @@ class ProfileForm(forms.ModelForm):
                     "placeholder": "Tell people what you build, what you care about, and what you are learning.",
                 }
             ),
+            "education": forms.Textarea(attrs={"rows": 3, "placeholder": "Degree, institution, and expected graduation"}),
+            "github_url": forms.URLInput(attrs={"placeholder": "https://github.com/your-name"}),
+            "linkedin_url": forms.URLInput(attrs={"placeholder": "https://linkedin.com/in/your-name"}),
+            "portfolio_url": forms.URLInput(attrs={"placeholder": "https://your-portfolio.example"}),
             "is_open_to_work": forms.CheckboxInput(),
         }
 
@@ -90,3 +94,26 @@ class CertificationForm(forms.ModelForm):
             "year": forms.NumberInput(attrs={"min": 1990, "max": 2100, "placeholder": "2026"}),
             "url": forms.URLInput(attrs={"placeholder": "https://..."}),
         }
+
+
+class WorkExperienceForm(forms.ModelForm):
+    class Meta:
+        model = WorkExperience
+        fields = ["title", "company", "location", "start_date", "end_date", "is_current", "description"]
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "e.g. Software Engineering Intern"}),
+            "company": forms.TextInput(attrs={"placeholder": "Company or organization"}),
+            "location": forms.TextInput(attrs={"placeholder": "City or remote"}),
+            "start_date": forms.DateInput(attrs={"type": "date"}),
+            "end_date": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "What you worked on and the impact"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("start_date"), cleaned.get("end_date")
+        if start and end and end < start:
+            self.add_error("end_date", "End date must be after the start date.")
+        if cleaned.get("is_current"):
+            cleaned["end_date"] = None
+        return cleaned

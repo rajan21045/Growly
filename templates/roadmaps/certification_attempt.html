@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Assessment in progress | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <header class="assessment-header"><div><p class="eyebrow">{{ certification.skill }} SKILL CERTIFICATION</p><h1>{{ certification.title }}</h1><p>Answer what you know. Unanswered questions count as incorrect.</p></div><div class="assessment-timer" data-countdown="{{ remaining_seconds }}" role="timer" aria-live="off"><span>TIME REMAINING</span><strong>--:--</strong></div></header>
+  <form class="assessment-form" method="post" action="{% url 'roadmaps:certification_submit' attempt.pk %}" data-assessment-form>{% csrf_token %}
+    {% for question in questions %}<fieldset class="card assessment-question"><legend><span>QUESTION {{ forloop.counter|stringformat:"02d" }}</span>{{ question.prompt }}</legend><div class="assessment-choices">{% for value, text in question.choices %}<label><input type="radio" name="{{ question.id }}" value="{{ value }}"><span>{{ text }}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+    <div class="assessment-submit"><p>When you submit, your score is final for this attempt.</p><button class="btn btn-primary" type="submit">Submit assessment</button></div>
+  </form>
+  <script>
+    (function () {
+      var timer = document.querySelector("[data-countdown]");
+      var form = document.querySelector("[data-assessment-form]");
+      if (!timer || !form) return;
+      var remaining = Number(timer.dataset.countdown) || 0;
+      var output = timer.querySelector("strong");
+      function paint() {
+        var minutes = Math.floor(remaining / 60);
+        var seconds = remaining % 60;
+        output.textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+        if (remaining <= 60) timer.classList.add("is-low");
+      }
+      paint();
+      var interval = setInterval(function () {
+        remaining -= 1;
+        paint();
+        if (remaining <= 0) { clearInterval(interval); form.requestSubmit(); }
+      }, 1000);
+    })();
+  </script>
+{% endblock %}

@@ -7,8 +7,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
+from roadmaps.services import activity_summary
+from roadmaps.models import RoadmapProjectProgress, RoadmapProgress, SkillCertificationAttempt
 
-from .forms import CertificationForm, ProfileForm, ProjectForm, SkillForm
+from .forms import CertificationForm, ProfileForm, ProjectForm, SkillForm, WorkExperienceForm
+from .models import WorkExperience
 
 # kind -> (form class, related name on the user, max items, label)
 KINDS = {
@@ -39,6 +42,17 @@ def _render(request, **forms):
     )
     projects = list(user.projects.all())
     certifications = list(user.certifications.all())
+    experiences = list(user.work_experiences.all())
+    earned_certifications = list(SkillCertificationAttempt.objects.filter(student=user, passed=True))
+    streak = activity_summary(user)
+    completed_topics = sum(len(item.completed_stages) for item in RoadmapProgress.objects.filter(student=user))
+    completed_projects = RoadmapProjectProgress.objects.filter(student=user, status=RoadmapProjectProgress.Status.COMPLETED).count()
+    badges = [
+        {"name": "First steps", "description": "Completed your first roadmap topic", "earned": completed_topics > 0, "icon": "↗"},
+        {"name": "Week of learning", "description": "Built a seven-day learning streak", "earned": streak["longest"] >= 7, "icon": "🔥"},
+        {"name": "Project finisher", "description": "Completed a roadmap project", "earned": completed_projects > 0, "icon": "✦"},
+        {"name": "Certified", "description": "Passed a Growly skills certification", "earned": bool(earned_certifications), "icon": "✓"},
+    ]
     verified = [s for s in skills if s.is_verified]
 
     checklist = [
@@ -59,8 +73,13 @@ def _render(request, **forms):
             "nav_active": "skills",
             "skills": skills,
             "projects": projects,
+            "experiences": experiences,
             "certifications": certifications,
+            "earned_certifications": earned_certifications,
+            "badges": badges,
             "verified_count": len(verified),
+            "streak": streak,
+            "experience_form": forms.get("experience_form") or WorkExperienceForm(),
             "checklist": checklist,
             "strength": round(100 * done / len(checklist)),
             "skill_form": forms.get("skill_form") or SkillForm(student=user),
@@ -122,3 +141,37 @@ def delete_item(request, kind, pk):
     obj.delete()
     messages.success(request, f"Removed {label}.")
     return redirect("skillprofile:profile")
+
+
+@student_required
+@require_POST
+def add_experience(request):
+    form = WorkExperienceForm(request.POST)
+    if form.is_valid():
+        experience = form.save(commit=False)
+        experience.student = request.user
+        experience.save()
+        messages.success(request, "Work experience added to your profile.")
+        return redirect("skillprofile:profile")
+    return _render(request, experience_form=form)
+
+
+@student_required
+@require_POST
+def delete_experience(request, pk):
+    experience = get_object_or_404(WorkExperience, pk=pk, student=request.user)
+    experience.delete()
+    messages.success(request, "Work experience removed.")
+    return redirect("skillprofile:profile")
+
+
+@student_required
+def resume_builder(request):
+    user = request.user
+    profile = Profile.objects.get(user=user)
+    return render(request, "skillprofile/resume_builder.html", {
+        "role": "student", "nav_active": "skills", "profile": profile,
+        "skills": user.skills.all(), "projects": user.projects.all(),
+        "experiences": user.work_experiences.all(), "manual_certifications": user.certifications.all(),
+        "earned_certifications": SkillCertificationAttempt.objects.filter(student=user, passed=True),
+    })

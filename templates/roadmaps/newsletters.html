@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Newsletters | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <header class="topbar resource-heading"><div><p class="eyebrow">A LITTLE LEARNING, DELIVERED</p><h1>Newsletters</h1><p class="meta">Choose the topics you want in your Growly inbox. You can change your subscriptions any time.</p></div></header>
+  <section class="newsletter-grid" aria-label="Newsletter topics">
+    {% for item in newsletters %}
+      <article class="card newsletter-card">
+        <div class="newsletter-icon" aria-hidden="true">{% if item.topic == 'frontend' %}&lt;/&gt;{% elif item.topic == 'backend' %}{ }{% elif item.topic == 'mobile' %}▯{% else %}✳{% endif %}</div>
+        <div class="newsletter-copy"><div class="resource-card-top"><span class="resource-tag">{{ item.cadence }}</span>{% if item.topic in subscriptions %}<span class="newsletter-subscribed">Subscribed</span>{% endif %}</div><h2>{{ item.title }}</h2><p>{{ item.subtitle }}</p></div>
+        <form method="post" action="{% url 'roadmaps:toggle_newsletter' item.topic %}">{% csrf_token %}<button class="btn {% if item.topic in subscriptions %}btn-ghost{% else %}btn-primary{% endif %}" type="submit">{% if item.topic in subscriptions %}Unsubscribe{% else %}Subscribe{% endif %}</button></form>
+      </article>
+    {% endfor %}
+  </section>
+  <p class="newsletter-note">Subscriptions are saved to your Growly account. Newsletter delivery can be connected when email publishing is configured.</p>
+{% endblock %}

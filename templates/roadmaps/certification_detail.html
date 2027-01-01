@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ certification.title }} certification | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:certifications' %}"> All certifications</a>
+  <div class="cert-detail-layout">
+    <article class="card cert-overview">
+      <span class="cert-free-tag">FREE SKILL CERTIFICATION</span><p class="eyebrow">{{ certification.skill }} · TIMED ASSESSMENT</p><h1>{{ certification.title }}</h1><p>{{ certification.description }}</p>
+      <div class="cert-facts cert-facts-large"><span><strong>{{ certification.duration_minutes }} min</strong>Duration</span><span><strong>{{ certification.questions|length }}</strong>Questions</span><span><strong>{{ certification.pass_percent }}%</strong>Pass mark</span></div>
+      <h2>Topics covered</h2><div class="cert-topic-list">{% for topic in certification.topics %}<span>{{ topic }}</span>{% endfor %}</div>
+      <div class="cert-rules"><h2>Before you start</h2><ul><li>Choose an uninterrupted block of time and use a stable internet connection.</li><li>Your timer begins when you start and continues if you reload the page.</li><li>Enter your name exactly as you want it printed. It is locked for this attempt.</li><li>Submit before time runs out. You can retake the assessment if you do not pass.</li></ul></div>
+    </article>
+    <aside class="card cert-start-card"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Start assessment</h2><p>Check the details above first. Your certificate name cannot be edited after you begin.</p>
+      <form method="post" action="{% url 'roadmaps:certification_start' certification_key %}" class="cert-start-form">{% csrf_token %}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>{% endfor %}{% if form.non_field_errors %}<p class="field-error">{{ form.non_field_errors }}</p>{% endif %}<button class="btn btn-primary" type="submit">Get certified</button></form>
+    </aside>
+  </div>
+{% endblock %}

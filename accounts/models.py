@@ -16,6 +16,10 @@ class Profile(models.Model):
     headline = models.CharField(max_length=100, blank=True)
     location = models.CharField(max_length=100, blank=True)
     bio = models.TextField(blank=True, max_length=500)
+    education = models.TextField(blank=True, max_length=1500)
+    github_url = models.URLField(blank=True)
+    linkedin_url = models.URLField(blank=True)
+    portfolio_url = models.URLField(blank=True)
     is_open_to_work = models.BooleanField(default=True)
 
     def __str__(self):

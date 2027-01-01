@@ -4,11 +4,11 @@
 
 {% block extra_head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/roadmaps.css' %}">
+  <link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">
 {% endblock %}
 
 {% block page %}
-  <a class="back-link" href="{% url 'roadmaps:index' %}">← Your path</a>
+  <a class="back-link" href="{% url 'roadmaps:index' %}"> Your path</a>
 
   <header class="topbar">
     <div>
@@ -25,6 +25,11 @@
         <span>{{ item.title }}</span>
       </a>
     {% endfor %}
+  </nav>
+
+  <nav class="roadmap-view-tabs" aria-label="Roadmap sections">
+    <a class="active" aria-current="page" href="{% url 'roadmaps:detail' roadmap_key %}">Roadmap</a>
+    <a href="{% url 'roadmaps:projects' roadmap_key %}">Projects</a>
   </nav>
 
   {% include "roadmaps/_visual_roadmap.html" %}

@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ roadmap.title }} projects | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:detail' roadmap_key %}"> {{ roadmap.title }}</a>
+  <header class="topbar resource-heading"><div><p class="eyebrow">BUILD WHAT YOU LEARN</p><h1>{{ roadmap.title }} projects</h1><p class="meta">Small, practical builds connected to the milestones in this learning path.</p></div></header>
+  <nav class="roadmap-view-tabs" aria-label="Roadmap sections"><a href="{% url 'roadmaps:detail' roadmap_key %}">Roadmap</a><a class="active" aria-current="page" href="{% url 'roadmaps:projects' roadmap_key %}">Projects</a></nav>
+  <section class="project-card-grid" aria-label="Roadmap projects">
+    {% for item in project_cards %}
+      <article class="card roadmap-project-card">
+        <div class="resource-card-top"><span class="resource-tag">{{ item.kind|title }}</span><span class="project-status project-status-{{ item.status }}">{% if item.status == 'completed' %}Completed{% elif item.status == 'started' %}In progress{% else %}Not started{% endif %}</span></div>
+        <p class="project-card-topic">{{ item.topic }}</p><h2><a href="{{ item.url }}">{{ item.title }}</a></h2><p>{{ item.summary }}</p>
+        <a class="resource-card-cta" href="{{ item.url }}">View project brief <span aria-hidden="true">→</span></a>
+      </article>
+    {% empty %}<div class="card resource-empty"><h2>Project ideas are coming soon.</h2></div>{% endfor %}
+  </section>
+{% endblock %}

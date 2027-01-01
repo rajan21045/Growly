@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ guide.title }} | Growly Guides{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:guides' %}"> All guides</a>
+  <article class="guide-article">
+    <header class="guide-article-header"><span class="resource-tag">{{ guide.category }} · {{ guide.read_time }} read</span><h1>{{ guide.title }}</h1><p>{{ guide.summary }}</p></header>
+    <div class="guide-article-body">
+      {% for heading, body in guide.sections %}<section><span class="guide-step-number">{{ forloop.counter|stringformat:"02d" }}</span><div><h2>{{ heading }}</h2><p>{{ body }}</p></div></section>{% endfor %}
+    </div>
+    <footer class="guide-article-footer"><p>Put one idea into practice on your current roadmap.</p><a class="btn btn-primary" href="{% url 'roadmaps:index' %}">Back to learning paths</a></footer>
+  </article>
+{% endblock %}

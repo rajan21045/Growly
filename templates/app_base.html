@@ -2,8 +2,8 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20270101-2">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}?v=20270101-2">
 {% endblock %}
 
 
@@ -16,7 +16,6 @@
       <span>growly</span>
     </a>
 
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">Dark mode</button>
 
     <nav class="nav" aria-label="Main">
       <a class="nav-link {% if nav_active|default:'dashboard' == 'dashboard' %}active{% endif %}"
@@ -25,6 +24,10 @@
       <a class="nav-link {% if nav_active == 'internships' %}active{% endif %}"
         href="{% url 'internships:browse' %}">Internships</a>
       <a class="nav-link {% if nav_active == 'roadmaps' %}active{% endif %}" href="{% url 'roadmaps:index' %}">Roadmaps</a>
+      <a class="nav-link {% if nav_active == 'guides' %}active{% endif %}" href="{% url 'roadmaps:guides' %}">Guides</a>
+      <a class="nav-link {% if nav_active == 'newsletters' %}active{% endif %}" href="{% url 'roadmaps:newsletters' %}">Newsletters</a>
+      <a class="nav-link {% if nav_active == 'certifications' %}active{% endif %}" href="{% url 'roadmaps:certifications' %}">Certifications</a>
+      <a class="nav-link {% if nav_active == 'community' %}active{% endif %}" href="{% url 'roadmaps:community_people' %}">Community</a>
       <a class="nav-link {% if nav_active == 'applications' %}active{% endif %}" href="{% url 'internships:my_applications' %}">My applications</a>
       <a class="nav-link {% if nav_active == 'skills' %}active{% endif %}" href="{% url 'skillprofile:profile' %}">Skill
         profile</a>
@@ -95,5 +98,4 @@
     {% block page %}{% endblock %}
   </main>
 </div>
-<script src="{% static 'js/theme.js' %}" defer></script>
 {% endblock %}

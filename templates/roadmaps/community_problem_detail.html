@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ problem.title }} | Growly Practice{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:community_problems' %}"> All practice problems</a>
+  <article class="coding-problem-layout"><main class="card coding-problem-main"><div class="resource-card-top"><span class="resource-tag">{{ problem.language }}</span><span class="problem-difficulty problem-difficulty-{{ problem.difficulty|lower }}">{{ problem.difficulty }}</span></div><h1>{{ problem.title }}</h1><p class="coding-problem-summary">{{ problem.summary }}</p><h2>Problem</h2><p>{{ problem.statement }}</p><h2>Example</h2><div class="problem-example-grid"><div><strong>Input</strong><pre>{{ problem.sample_input }}</pre></div><div><strong>Output</strong><pre>{{ problem.sample_output }}</pre></div></div><h2>Constraints</h2><p>{{ problem.constraints }}</p><p class="problem-hint">Think through edge cases before you start coding. Test your function with the example and one boundary case.</p></main><aside class="card coding-starter"><p class="eyebrow">GET STARTED</p><h2>C starter code</h2><p>Paste this into your editor, then implement the missing logic.</p><pre><code>{{ problem.starter }}</code></pre><a class="btn btn-ghost" href="{% url 'roadmaps:guides' %}">Browse coding guides</a><p class="problem-no-runner">Growly currently provides problem briefs; code execution and automatic judging are not enabled yet.</p></aside></article>
+{% endblock %}

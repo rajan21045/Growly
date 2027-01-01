@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ project.title }} | Growly Projects{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <a class="back-link" href="{% url 'roadmaps:projects' roadmap_key %}"> All {{ roadmap.title }} projects</a>
+  <header class="project-detail-heading"><div><p class="eyebrow">{{ roadmap.title }} · {{ project.difficulty }}</p><h1>{{ project.title }}</h1><p>{{ project.summary }}</p></div><span class="project-status project-status-{% if progress %}{{ progress.status }}{% else %}not_started{% endif %}">{% if progress.status == 'completed' %}Completed{% elif progress.status == 'started' %}In progress{% else %}Ready to start{% endif %}</span></header>
+  <nav class="roadmap-view-tabs project-detail-tabs" aria-label="Project sections"><a class="active" aria-current="page" href="#project-brief">Project brief</a><a href="#project-community">Community solutions</a></nav>
+  <div class="project-detail-layout">
+    <article class="card project-brief" id="project-brief">
+      <div class="project-progress-steps" aria-label="Project workflow"><span class="active">1 · Plan</span><span>2 · Build</span><span>3 · Test</span><span>4 · Share</span></div>
+      <div class="project-goal"><span class="eyebrow">THE GOAL</span><p>{{ project.summary }}</p></div>
+      <h2>Your build plan</h2>
+      <ol class="project-step-list">{% for title, body in project.steps %}<li><span>{{ forloop.counter|stringformat:"02d" }}</span><div><h3>{{ title }}</h3><p>{{ body }}</p></div></li>{% endfor %}</ol>
+      {% if project.resources %}<section class="project-resources"><h2>Useful references</h2>{% for item in project.resources %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }} <span aria-hidden="true">↗</span></a>{% endfor %}</section>{% endif %}
+    </article>
+    <aside class="card project-action-card"><span class="resource-tag">{{ project.topic }}</span><h2>Ready to build?</h2><p>Work through the plan at your own pace. Your progress is saved to your profile.</p>
+      <form method="post" action="{% url 'roadmaps:project_progress' roadmap_key project.key %}">{% csrf_token %}{% if progress.status == 'completed' %}<button class="btn btn-ghost" type="submit" name="action" value="start">Restart project</button>{% elif progress.status == 'started' %}<button class="btn btn-primary" type="submit" name="action" value="complete">Mark project complete</button>{% else %}<button class="btn btn-primary" type="submit" name="action" value="start">Start working</button>{% endif %}</form>
+      {% if progress.status == 'started' %}<form method="post" action="{% url 'roadmaps:project_progress' roadmap_key project.key %}">{% csrf_token %}<button class="project-complete-link" type="submit" name="action" value="complete">I finished this project</button></form>{% endif %}
+    </aside>
+  </div>
+  <section class="community-placeholder" id="project-community"><h2>Community solutions</h2><p>Build your own version first. Community sharing will be available here when project submissions are enabled.</p></section>
+{% endblock %}

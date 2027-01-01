@@ -33,6 +33,7 @@
   var linksList = panel.querySelector("[data-detail-links]");
   var projectWrap = panel.querySelector("[data-detail-project-wrap]");
   var projectEl = panel.querySelector("[data-detail-project]");
+  var projectLink = panel.querySelector("[data-detail-project-link]");
   var form = panel.querySelector("[data-detail-form]");
   var stageInput = form.querySelector('input[name="stage_key"]');
   var completedInput = form.querySelector('input[name="completed"]');
@@ -50,9 +51,12 @@
   var zoom = 1;
   var userZoomed = false;
   var activeKey = null;
+  var scrollBehavior = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
 
   function applyZoom(nextZoom) {
-    zoom = Math.max(0.65, Math.min(1.35, Math.round(nextZoom * 100) / 100));
+    zoom = Math.max(0.65, Math.min(1.6, Math.round(nextZoom * 100) / 100));
     canvas.style.transform = "scale(" + zoom + ")";
     scaler.style.width = Math.round(baseWidth * zoom) + "px";
     scaler.style.height = Math.round(baseHeight * zoom) + "px";
@@ -63,7 +67,7 @@
 
   function fitZoom() {
     var availableWidth = Math.max(0, viewport.clientWidth - 36);
-    applyZoom(Math.min(1, availableWidth / baseWidth));
+    applyZoom(Math.min(1.6, availableWidth / baseWidth));
   }
 
   if (zoomOutBtn) {
@@ -173,6 +177,7 @@
     if (node.project) {
       projectWrap.hidden = false;
       projectEl.textContent = node.project;
+      projectLink.href = node.project_url;
     } else {
       projectWrap.hidden = true;
     }
@@ -187,11 +192,11 @@
     renderPanel(key);
     var targetBtn = root.querySelector('.roadmap-node[data-node-key="' + key + '"]');
     if (targetBtn && focusBtn) {
-      targetBtn.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      targetBtn.scrollIntoView({ behavior: scrollBehavior, block: "center", inline: "center" });
       targetBtn.focus({ preventScroll: true });
     }
-    if (window.innerWidth <= 1680) {
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (window.innerWidth <= 1120) {
+      panel.scrollIntoView({ behavior: scrollBehavior, block: "nearest" });
     }
   }
 
@@ -296,7 +301,7 @@
   });
 
   // Auto-open the first incomplete core node when the detail panel sits beside the map.
-  if (window.innerWidth > 1680) {
+  if (window.innerWidth > 1120) {
     var firstKey = Object.keys(nodesMap).find(function (k) {
       return !nodesMap[k].completed && nodesMap[k].kind === "main";
     }) || Object.keys(nodesMap)[0];

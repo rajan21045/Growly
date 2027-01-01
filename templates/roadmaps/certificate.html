@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ certification.title }} certificate | Growly{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block page %}
+  <div class="certificate-actions no-print"><a class="back-link" href="{% url 'skillprofile:profile' %}"> My profile</a><button class="btn btn-primary" type="button" onclick="window.print()">Download / print certificate</button></div>
+  <article class="earned-certificate">
+    <div class="certificate-inner"><div class="certificate-brand"><span class="brand-mark">g</span> growly <span>SKILLS CERTIFICATION</span></div><div class="certificate-rule"></div><p class="eyebrow">CERTIFICATE OF ACHIEVEMENT</p><h1>This certifies that</h1><h2>{{ attempt.certificate_name }}</h2><p class="certificate-copy">has successfully passed the Growly {{ certification.title }} assessment, demonstrating knowledge of {{ certification.skill }} fundamentals.</p><div class="certificate-stamp" aria-hidden="true">✓</div><div class="certificate-meta"><span><small>ISSUED</small>{{ attempt.completed_at|date:"F j, Y" }}</span><span><small>SCORE</small>{{ attempt.score }}%</span><span><small>CERTIFICATE ID</small>{{ attempt.certificate_code }}</span></div><div class="certificate-signoff">Growly Learning Team</div></div>
+  </article>
+{% endblock %}
