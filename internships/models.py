@@ -46,6 +46,11 @@ class Internship(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="intern_status_created_idx"),
+            models.Index(fields=["status", "deadline"], name="intern_status_deadline_idx"),
+            models.Index(fields=["mode", "-created_at"], name="intern_mode_created_idx"),
+        ]
 
     def __str__(self):
         return f"{self.title} · {self.company.name}"
@@ -86,6 +91,10 @@ class Application(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["student", "internship"], name="unique_application")
         ]
+        indexes = [
+            models.Index(fields=["student", "-applied_at"], name="app_student_applied_idx"),
+            models.Index(fields=["internship", "stage", "-applied_at"], name="app_intern_stage_time_idx"),
+        ]
 
     def __str__(self):
         return f"{self.student} → {self.internship}"
@@ -99,6 +108,7 @@ class Interview(models.Model):
 
     class Meta:
         ordering = ["scheduled_at"]
+        indexes = [models.Index(fields=["scheduled_at"], name="interview_schedule_idx")]
 
     def __str__(self):
         return f"Interview for {self.application} on {self.scheduled_at:%Y-%m-%d %H:%M}"

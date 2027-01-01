@@ -84,7 +84,7 @@
         <article class="portfolio-project">
           <div class="portfolio-preview portfolio-preview-{{ forloop.counter|divisibleby:2|yesno:'mint,purple' }}">
             {% if p.image %}
-              <img class="portfolio-project-image" src="{{ p.image.url }}" alt="{{ p.title }} project preview">
+              <img class="portfolio-project-image" src="{{ p.image.url }}" alt="{{ p.title }} project preview" loading="lazy" decoding="async">
             {% else %}
               <div class="preview-window">
                 <div class="preview-bar"><i></i><i></i><i></i><span>PROJECT PREVIEW</span></div>

@@ -16,6 +16,8 @@
       <span>growly</span>
     </a>
 
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">Dark mode</button>
+
     <nav class="nav" aria-label="Main">
       <a class="nav-link {% if nav_active|default:'dashboard' == 'dashboard' %}active{% endif %}"
         href="{% url 'accounts:dashboard' %}">Dashboard</a>
@@ -93,4 +95,5 @@
     {% block page %}{% endblock %}
   </main>
 </div>
+<script src="{% static 'js/theme.js' %}" defer></script>
 {% endblock %}

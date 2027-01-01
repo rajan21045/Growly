@@ -23,6 +23,7 @@ class Skill(models.Model):
 
     class Meta:
         ordering = ["name"]
+        indexes = [models.Index(fields=["student", "-verified_score"], name="skill_student_score_idx")]
         constraints = [
             models.UniqueConstraint(Lower("name"), "student", name="unique_skill_per_student")
         ]
@@ -46,6 +47,7 @@ class Project(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["student", "-created_at"], name="project_student_time_idx")]
 
     def __str__(self):
         return self.title
@@ -67,6 +69,7 @@ class Certification(models.Model):
 
     class Meta:
         ordering = ["-year", "name"]
+        indexes = [models.Index(fields=["student", "-year", "name"], name="cert_student_year_name_idx")]
 
     def __str__(self):
         return f"{self.name} · {self.issuer}"
