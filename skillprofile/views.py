@@ -10,8 +10,8 @@ from accounts.models import Profile
 from roadmaps.services import activity_summary
 from roadmaps.models import RoadmapProjectProgress, RoadmapProgress, SkillCertificationAttempt
 
-from .forms import CertificationForm, ProfileForm, ProjectForm, SkillForm, WorkExperienceForm
-from .models import WorkExperience
+from .forms import CertificationForm, EducationForm, ProfileForm, ProjectForm, SkillForm, WorkExperienceForm
+from .models import Education, WorkExperience
 
 # kind -> (form class, related name on the user, max items, label)
 KINDS = {
@@ -43,7 +43,12 @@ def _render(request, **forms):
     projects = list(user.projects.all())
     certifications = list(user.certifications.all())
     experiences = list(user.work_experiences.all())
+    educations = list(user.education_entries.all())
     earned_certifications = list(SkillCertificationAttempt.objects.filter(student=user, passed=True))
+    education_form = forms.get("education_form") or EducationForm()
+    editing_education = forms.get("editing_education")
+    for education in educations:
+        education.edit_form = education_form if editing_education == education.pk else EducationForm(instance=education, prefix=f"education-{education.pk}")
     streak = activity_summary(user)
     completed_topics = sum(len(item.completed_stages) for item in RoadmapProgress.objects.filter(student=user))
     completed_projects = RoadmapProjectProgress.objects.filter(student=user, status=RoadmapProjectProgress.Status.COMPLETED).count()
@@ -74,12 +79,15 @@ def _render(request, **forms):
             "skills": skills,
             "projects": projects,
             "experiences": experiences,
+            "educations": educations,
             "certifications": certifications,
             "earned_certifications": earned_certifications,
             "badges": badges,
             "verified_count": len(verified),
             "streak": streak,
             "experience_form": forms.get("experience_form") or WorkExperienceForm(),
+            "education_form": education_form,
+            "editing_education": editing_education,
             "checklist": checklist,
             "strength": round(100 * done / len(checklist)),
             "skill_form": forms.get("skill_form") or SkillForm(student=user),
@@ -166,12 +174,46 @@ def delete_experience(request, pk):
 
 
 @student_required
+@require_POST
+def add_education(request):
+    form = EducationForm(request.POST)
+    if form.is_valid():
+        education = form.save(commit=False)
+        education.student = request.user
+        education.save()
+        messages.success(request, "Education added to your profile.")
+        return redirect("skillprofile:profile")
+    return _render(request, education_form=form)
+
+
+@student_required
+@require_POST
+def edit_education(request, pk):
+    education = get_object_or_404(Education, pk=pk, student=request.user)
+    form = EducationForm(request.POST, instance=education, prefix=f"education-{education.pk}")
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Education updated.")
+        return redirect("skillprofile:profile")
+    return _render(request, education_form=form, editing_education=pk)
+
+
+@student_required
+@require_POST
+def delete_education(request, pk):
+    education = get_object_or_404(Education, pk=pk, student=request.user)
+    education.delete()
+    messages.success(request, "Education removed.")
+    return redirect("skillprofile:profile")
+
+
+@student_required
 def resume_builder(request):
     user = request.user
     profile = Profile.objects.get(user=user)
     return render(request, "skillprofile/resume_builder.html", {
-        "role": "student", "nav_active": "skills", "profile": profile,
+        "role": "student", "nav_active": "resume", "profile": profile,
         "skills": user.skills.all(), "projects": user.projects.all(),
-        "experiences": user.work_experiences.all(), "manual_certifications": user.certifications.all(),
+        "experiences": user.work_experiences.all(), "educations": user.education_entries.all(), "manual_certifications": user.certifications.all(),
         "earned_certifications": SkillCertificationAttempt.objects.filter(student=user, passed=True),
     })

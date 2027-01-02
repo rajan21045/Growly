@@ -32,6 +32,7 @@
 </section>
 
 <div class="two-col">
+  <div class="stack">
   <section class="card">
     <div class="card-head">
       <h2>Recommended for you</h2>
@@ -58,6 +59,15 @@
       <p class="empty">No open internships right now. Check back soon.</p>
     {% endfor %}
   </section>
+  <section class="card verified-skills-card">
+    <div class="card-head"><div><p class="eyebrow">ASSESSMENT RESULTS</p><h2>Verified skills</h2></div>{% if skills %}<a href="{% url 'skillprofile:profile' %}">View skill profile</a>{% endif %}</div>
+    {% for sk in skills %}
+      <div class="skill"><p class="skill-top"><span>{{ sk.name }} <em class="verified">Verified</em></span><span>{{ sk.score }}%</span></p><progress class="bar" value="{{ sk.score }}" max="100" aria-label="{{ sk.name }} score">{{ sk.score }}</progress>{% if sk.certificate_code %}<a class="verified-skill-credential" href="{% url 'roadmaps:certificate' sk.certificate_code %}">View certificate</a>{% endif %}</div>
+    {% empty %}
+      <div class="verified-skill-empty"><span class="verified-skill-icon" aria-hidden="true">✓</span><div><strong>No verified skills yet</strong><p>Pass a Growly skill assessment to add a verified result here. Your score and certificate will be easy to find on your dashboard.</p></div><a class="btn btn-small" href="{% url 'roadmaps:certifications' %}">Explore assessments</a></div>
+    {% endfor %}
+  </section>
+  </div>
 
   <div class="stack">
     <section class="card">
@@ -72,17 +82,6 @@
       {% endfor %}
     </section>
 
-    <section class="card">
-      <div class="card-head"><h2>Verified skills</h2></div>
-      {% for sk in skills %}
-        <div class="skill">
-          <p class="skill-top"><span>{{ sk.name }}{% if sk.verified %} <em class="verified">Verified</em>{% endif %}</span><span>{{ sk.score }}</span></p>
-          <progress class="bar" value="{{ sk.score }}" max="100" aria-label="{{ sk.name }} score">{{ sk.score }}</progress>
-        </div>
-      {% empty %}
-        <p class="empty">Solve problems to build your skill profile.</p>
-      {% endfor %}
-    </section>
   </div>
 </div>
 

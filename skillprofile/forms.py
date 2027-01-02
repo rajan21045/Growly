@@ -2,7 +2,7 @@ from django import forms
 
 from accounts.models import Profile
 
-from .models import Certification, Project, Skill, WorkExperience
+from .models import Certification, Education, Project, Skill, WorkExperience
 
 
 class ProfileForm(forms.ModelForm):
@@ -11,7 +11,7 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ["first_name", "last_name", "headline", "location", "bio", "education", "github_url", "linkedin_url", "portfolio_url", "is_open_to_work"]
+        fields = ["first_name", "last_name", "headline", "location", "bio", "github_url", "linkedin_url", "portfolio_url", "is_open_to_work"]
         widgets = {
             "headline": forms.TextInput(attrs={"placeholder": "e.g. BCA student & Flutter developer"}),
             "location": forms.TextInput(attrs={"placeholder": "e.g. Gaidakot, Nepal"}),
@@ -22,7 +22,6 @@ class ProfileForm(forms.ModelForm):
                     "placeholder": "Tell people what you build, what you care about, and what you are learning.",
                 }
             ),
-            "education": forms.Textarea(attrs={"rows": 3, "placeholder": "Degree, institution, and expected graduation"}),
             "github_url": forms.URLInput(attrs={"placeholder": "https://github.com/your-name"}),
             "linkedin_url": forms.URLInput(attrs={"placeholder": "https://linkedin.com/in/your-name"}),
             "portfolio_url": forms.URLInput(attrs={"placeholder": "https://your-portfolio.example"}),
@@ -107,6 +106,33 @@ class WorkExperienceForm(forms.ModelForm):
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "end_date": forms.DateInput(attrs={"type": "date"}),
             "description": forms.Textarea(attrs={"rows": 3, "placeholder": "What you worked on and the impact"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("start_date"), cleaned.get("end_date")
+        if start and end and end < start:
+            self.add_error("end_date", "End date must be after the start date.")
+        if cleaned.get("is_current"):
+            cleaned["end_date"] = None
+        return cleaned
+
+
+class EducationForm(forms.ModelForm):
+    degree = forms.CharField(max_length=120, widget=forms.TextInput(attrs={"placeholder": "e.g. Bachelor of Computer Applications"}))
+    start_date = forms.DateField(widget=forms.DateInput(format="%Y-%m", attrs={"type": "month"}), input_formats=["%Y-%m", "%Y-%m-%d"])
+    end_date = forms.DateField(required=False, widget=forms.DateInput(format="%Y-%m", attrs={"type": "month"}), input_formats=["%Y-%m", "%Y-%m-%d"])
+
+    class Meta:
+        model = Education
+        fields = ["institution", "degree", "field_of_study", "location", "is_current", "start_date", "end_date", "score_type", "score", "description"]
+        labels = {"institution": "School / college", "field_of_study": "Department / field of study", "is_current": "Currently studying here", "score_type": "Score type", "score": "Score"}
+        widgets = {
+            "institution": forms.TextInput(attrs={"placeholder": "e.g. Lumbini I.C.T. Campus"}),
+            "field_of_study": forms.TextInput(attrs={"placeholder": "e.g. Computer Science"}),
+            "location": forms.TextInput(attrs={"placeholder": "City, country"}),
+            "score": forms.TextInput(attrs={"placeholder": "e.g. 3.8 / 4.0 or 85%"}),
+            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Relevant coursework, honors, or activities"}),
         }
 
     def clean(self):

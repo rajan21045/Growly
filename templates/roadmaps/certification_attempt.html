@@ -1,7 +1,7 @@
 {% extends "app_base.html" %}
 {% load static %}
 {% block title %}Assessment in progress | Growly{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270102-2">{% endblock %}
 {% block page %}
   <header class="assessment-header"><div><p class="eyebrow">{{ certification.skill }} SKILL CERTIFICATION</p><h1>{{ certification.title }}</h1><p>Answer what you know. Unanswered questions count as incorrect.</p></div><div class="assessment-timer" data-countdown="{{ remaining_seconds }}" role="timer" aria-live="off"><span>TIME REMAINING</span><strong>--:--</strong></div></header>
   <form class="assessment-form" method="post" action="{% url 'roadmaps:certification_submit' attempt.pk %}" data-assessment-form>{% csrf_token %}

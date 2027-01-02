@@ -297,6 +297,15 @@ td.empty { padding: 22px 0; color: var(--muted); text-align: center; }
 
 /* ---------- Skills ---------- */
 .skill + .skill { margin-top: 16px; }
+.verified-skills-card { min-height: 0; }
+.verified-skills-card .eyebrow { margin: 0 0 3px; color: #6c8671; font-size: 9px; letter-spacing: 1.1px; }
+.verified-skills-card .card-head h2 { margin: 0; }
+.verified-skill-empty { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; background: #f8faf6; border: 1px dashed #d7e2d3; border-radius: 12px; }
+.verified-skill-icon { display: grid; width: 36px; height: 36px; place-items: center; color: #397756; background: #e9f3e2; border-radius: 11px; font-size: 17px; font-weight: 800; }
+.verified-skill-empty strong { color: #294333; font-size: 12px; }
+.verified-skill-empty p { margin: 3px 0 0; color: #69766d; font-size: 11px; line-height: 1.5; }
+.verified-skill-empty .btn { min-height: 34px; white-space: nowrap; }
+.verified-skill-credential { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 700; }
 .skill-top { display: flex; justify-content: space-between; margin: 0 0 7px; font-size: 13px; font-weight: 600; }
 .verified { padding: 2px 8px; color: #1f5a37; background: #e2f2e6; border-radius: 20px; font-size: 10px; font-style: normal; font-weight: 700; }
 .bar {
@@ -356,4 +365,6 @@ tbody tr:hover td { background: #fafcf8; }
   .main { padding: 22px 16px 40px; }
   .card { padding: 20px 18px; }
   .stat-value { font-size: 32px; }
+  .verified-skill-empty { grid-template-columns: 34px minmax(0, 1fr); }
+  .verified-skill-empty .btn { grid-column: 2; justify-self: start; }
 }

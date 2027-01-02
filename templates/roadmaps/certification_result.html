@@ -1,7 +1,7 @@
 {% extends "app_base.html" %}
 {% load static %}
 {% block title %}Assessment result | Growly{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270102-2">{% endblock %}
 {% block page %}
   <section class="card cert-result-card{% if attempt.passed %} passed{% else %} not-passed{% endif %}">
     <span class="cert-result-icon" aria-hidden="true">{% if attempt.passed %}✓{% else %}↻{% endif %}</span>

@@ -380,10 +380,11 @@ def certifications(request):
             "question_count": len(item["questions"]),
             "latest": latest,
         })
-    earned = SkillCertificationAttempt.objects.filter(student=request.user, passed=True)
+    earned_count = sum(1 for item in items if item["latest"] and item["latest"].passed)
     return render(request, "roadmaps/certifications.html", {
         "role": "student", "nav_active": "certifications", "certifications": items,
-        "earned_count": earned.count(),
+        "earned_count": earned_count,
+        "available_count": len(items) - earned_count,
     })
 
 
@@ -530,7 +531,7 @@ def community_people(request):
 
 @student_required
 def community_person(request, user_id):
-    profile = get_object_or_404(Profile.objects.select_related("user").prefetch_related("user__skills", "user__projects", "user__certifications", "user__work_experiences"), user_id=user_id, role=Profile.Role.STUDENT)
+    profile = get_object_or_404(Profile.objects.select_related("user").prefetch_related("user__skills", "user__projects", "user__certifications", "user__work_experiences", "user__education_entries"), user_id=user_id, role=Profile.Role.STUDENT)
     if profile.user_id == request.user.pk:
         return redirect("skillprofile:profile")
     attempts = SkillCertificationAttempt.objects.filter(student=profile.user, passed=True)
@@ -538,6 +539,7 @@ def community_person(request, user_id):
         "role": "student", "nav_active": "community", "profile": profile,
         "skills": profile.user.skills.all(), "projects": profile.user.projects.all(),
         "experiences": profile.user.work_experiences.all(),
+        "educations": profile.user.education_entries.all(),
         "certifications": list(attempts),
     })
 

@@ -92,3 +92,31 @@ class WorkExperience(models.Model):
 
     def __str__(self):
         return f"{self.title} at {self.company}"
+
+
+class Education(models.Model):
+    class ScoreType(models.TextChoices):
+        GPA = "gpa", "GPA"
+        CGPA = "cgpa", "CGPA"
+        PERCENTAGE = "percentage", "Percentage"
+        GRADE = "grade", "Grade"
+
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="education_entries")
+    institution = models.CharField(max_length=180)
+    degree = models.CharField(max_length=120, blank=True)
+    field_of_study = models.CharField(max_length=140, blank=True)
+    location = models.CharField(max_length=120, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    is_current = models.BooleanField(default=False)
+    score_type = models.CharField(max_length=20, choices=ScoreType.choices, blank=True)
+    score = models.CharField(max_length=30, blank=True)
+    description = models.TextField(blank=True, max_length=1200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_current", "-start_date", "-id"]
+        indexes = [models.Index(fields=["student", "-start_date"], name="education_student_date_idx")]
+
+    def __str__(self):
+        return f"{self.degree} at {self.institution}"

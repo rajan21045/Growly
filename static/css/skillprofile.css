@@ -125,6 +125,141 @@
   .resume-paper section { break-inside: avoid; }
 }
 
+/* Resume studio: keep the tool a first-class workspace module and give the
+   preview a true paper footprint while keeping source editing in view. */
+.app-shell:has(.resume-paper) .main { max-width: none; gap: 20px; }
+.resume-toolbar { width: min(100%, 1440px); align-items: center; margin-bottom: 0; }
+.resume-toolbar h1 { font-size: clamp(32px, 4vw, 46px); }
+.resume-toolbar-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.portfolio-activity .activity-calendar { grid-template-columns: repeat(53, minmax(10px, 1fr)); grid-template-rows: repeat(7, 12px); grid-auto-columns: minmax(10px, 1fr); gap: 3px; }
+.portfolio-activity .activity-cell { width: auto; height: auto; min-height: 10px; border-radius: 3px; }
+.resume-toolbar-actions .btn { min-height: 40px; }
+.resume-builder-layout { width: min(100%, 1440px); grid-template-columns: minmax(0, 1fr) minmax(320px, 390px); align-items: start; gap: 22px; }
+.resume-paper { width: min(100%, 8.5in); min-height: 11in; margin: 0 auto; padding: .62in .68in; border-radius: 5px; box-shadow: 0 18px 46px rgb(33 51 39 / 11%); }
+.resume-paper-header { padding-bottom: 15px; }
+.resume-paper-header h2 { font-size: 31px; }
+.resume-paper section { margin-top: 16px; }
+.resume-tools { display: grid; gap: 14px; position: sticky; top: 16px; }
+.resume-role-tool { display: grid; gap: 9px; padding: 18px; background: linear-gradient(145deg, #f2f7ed, #fff); border: 1px solid #dfe9da; border-radius: 15px; box-shadow: 0 3px 12px rgb(38 58 43 / 4%); }
+.resume-role-tool .eyebrow { margin: 0; color: #66836b; font-size: 9px; letter-spacing: 1.2px; }
+.resume-role-tool h2 { margin: 0; color: #203b2b; font-size: 18px; }
+.resume-role-tool > p:not(.eyebrow) { margin: 0; color: #68766c; font-size: 11px; line-height: 1.55; }
+.resume-role-tool textarea { width: 100%; min-height: 105px; padding: 10px; color: #34463a; background: #fff; border: 1px solid #dce6d8; border-radius: 9px; font-family: inherit; font-size: 11px; line-height: 1.5; resize: vertical; }
+.resume-role-tool textarea:focus { outline: 3px solid rgb(57 119 86 / 16%); border-color: #8eac84; }
+.resume-role-tool .btn { justify-self: start; min-height: 36px; }
+.resume-role-tool > small { color: #77837a; font-size: 9px; line-height: 1.5; }
+.resume-keyword-results { display: grid; gap: 9px; }
+.resume-keyword-summary { margin: 0; color: #435a49; font-size: 10px; font-weight: 700; line-height: 1.5; }
+.resume-keyword-group { display: grid; gap: 5px; }
+.resume-keyword-group > strong { color: #657269; font-size: 9px; }
+.resume-keyword-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.resume-keyword-chips span { padding: 4px 6px; color: #31583e; background: #fff; border: 1px solid #dfe9da; border-radius: 5px; font-size: 9px; }
+.portfolio-education { width: min(100%, 1120px); margin: 25px auto 0; padding: 27px 30px; background: #fff; border: 1px solid #e6ebe4; border-radius: 18px; box-shadow: 0 8px 24px rgb(38 58 43 / 5%); }
+.portfolio-education .portfolio-section-head { margin-bottom: 15px; }
+.portfolio-education .eyebrow { margin: 0 0 5px; color: #66836b; font-size: 10px; letter-spacing: 1.3px; }
+.portfolio-education .portfolio-section-head h2 { margin: 0; color: #1d3023; font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px; }
+.education-add-button { min-height: 38px; padding: 0 13px; color: #315f40; background: transparent; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+.education-add-button:hover { background: #f0f6ec; }
+.education-list { display: grid; }
+.education-entry { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: start; gap: 12px; padding: 17px 0; border-top: 1px solid #e8ede6; }
+.education-school-mark { display: grid; width: 38px; height: 40px; place-items: center; color: #6b796e; background: #f0f2ef; border: 1px solid #e7eae5; border-radius: 7px; font-size: 19px; }
+.education-entry-copy { min-width: 0; }
+.education-entry-copy h3 { margin: 2px 0 4px; color: #1d3023; font-size: 14px; font-weight: 750; }
+.education-entry-meta { margin: 0; color: #59675d; font-size: 11px; line-height: 1.6; }
+.education-entry-meta span { padding: 0 3px; color: #a0aaa0; }
+.education-entry-location { margin: 4px 0 0; color: #758178; font-size: 10px; }
+.education-entry-description { margin: 6px 0 0; color: #59675d; font-size: 11px; line-height: 1.6; }
+.education-edit { position: relative; }
+.education-edit summary, .education-delete button, .education-dialog-close { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; color: #66746a; background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 16px; list-style: none; }
+.education-edit summary::-webkit-details-marker { display: none; }
+.education-edit summary:hover, .education-delete button:hover, .education-dialog-close:hover { color: #31583e; background: #f1f6ed; border-color: #e4ebe1; }
+.education-delete { margin: 0; }
+.education-delete button { color: #8c5b55; font-size: 20px; }
+.education-edit form { position: absolute; z-index: 8; top: 38px; right: 0; width: min(560px, 76vw); padding: 17px; background: #fff; border: 1px solid #dfe7dc; border-radius: 13px; box-shadow: 0 16px 40px rgb(23 37 30 / 16%); }
+.education-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.education-form-wide { grid-column: 1 / -1; }
+.education-form-field { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.education-form-field label { color: #415448; font-size: 10px; font-weight: 700; }
+.education-form-field label span { color: #b55047; }
+.education-form-field input:not([type=checkbox]), .education-form-field select, .education-form-field textarea { width: 100%; min-height: 38px; padding: 8px 10px; color: #2b4031; background: #fff; border: 1px solid #dfe7dc; border-radius: 8px; font-family: inherit; font-size: 11px; }
+.education-form-field textarea { min-height: 78px; resize: vertical; }
+.education-form-field input[type=checkbox] { width: 16px; height: 16px; accent-color: #397756; }
+.education-form-field:has(input[type=checkbox]) { display: flex; align-items: center; gap: 7px; padding-top: 20px; }
+.education-form-field:has(input[type=checkbox]) label { order: 2; }
+.education-form-field:has(input[type=checkbox]) input { order: 1; }
+.education-form-field .field-error { margin: 0; color: #a13f35; font-size: 10px; }
+.education-empty { display: grid; min-height: 145px; place-content: center; justify-items: center; padding: 22px; color: #6c796f; background: #fafcf9; border: 1px dashed #dce6d9; border-radius: 12px; text-align: center; }
+.education-empty > span { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 7px; color: #397756; background: #eef5e9; border-radius: 11px; font-size: 19px; }
+.education-empty strong { color: #263d2d; font-size: 13px; }
+.education-empty p, .education-legacy-note { margin: 4px 0 0; color: #718076; font-size: 11px; }
+.education-legacy-entry { margin-top: 10px; }
+.education-legacy-entry h3 { white-space: pre-line; }
+.education-dialog { width: min(680px, calc(100vw - 28px)); max-height: min(88vh, 850px); padding: 0; color: #24392b; background: #fff; border: 1px solid #dfe7dc; border-radius: 17px; box-shadow: 0 24px 80px rgb(15 25 18 / 30%); }
+.education-dialog::backdrop { background: rgb(15 25 18 / 55%); backdrop-filter: blur(3px); }
+.education-dialog > form { display: grid; gap: 15px; padding: 22px; }
+.education-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.education-dialog-heading .eyebrow { margin: 0 0 4px; color: #66836b; font-size: 9px; letter-spacing: 1.2px; }
+.education-dialog-heading h3 { margin: 0; color: #203b2b; font-size: 20px; }
+.education-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 13px; border-top: 1px solid #edf0eb; }
+.public-education-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid #edf0eb; }
+.public-education-row > div > strong { color: #2b4533; font-size: 11px; }
+.public-education-row p { margin: 3px 0 0; color: #68766c; font-size: 10px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .portfolio-education { margin-top: 14px; padding: 18px 14px; }
+  .education-entry { grid-template-columns: 38px minmax(0, 1fr) auto auto; gap: 8px; }
+  .education-school-mark { width: 34px; height: 36px; }
+  .education-edit form { position: fixed; top: 12vh; right: 12px; left: 12px; width: auto; max-height: 76vh; overflow-y: auto; }
+  .education-dialog > form { padding: 17px; }
+  .education-form-grid { grid-template-columns: 1fr; }
+  .education-form-wide { grid-column: auto; }
+}
+.resume-tips { position: static; padding: 20px; }
+.resume-tips ul { gap: 9px; margin: 14px 0; }
+.resume-ats-note { margin: 0; padding: 12px; color: #536257; background: #fff; border: 1px solid #e3eae0; border-radius: 10px; font-size: 11px; line-height: 1.6; }
+.resume-ats-note strong { display: block; margin-bottom: 3px; color: #31583e; }
+.latex-editor { display: grid; gap: 10px; padding: 18px; background: #fff; border: 1px solid #e2e9df; border-radius: 15px; box-shadow: 0 3px 12px rgb(38 58 43 / 4%); }
+.latex-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.latex-editor-heading .eyebrow { margin: 0 0 4px; color: #66836b; font-size: 9px; letter-spacing: 1.2px; }
+.latex-editor-heading h2 { margin: 0; color: #203b2b; font-size: 18px; }
+.latex-editor-heading > span { color: #728077; font-size: 9px; }
+.latex-editor > p { margin: 0; color: #68766c; font-size: 11px; line-height: 1.55; }
+.latex-editor code { padding: 1px 4px; background: #f2f5ef; border-radius: 4px; }
+.latex-editor textarea { width: 100%; min-height: 340px; padding: 12px; color: #e5f0e7; background: #1b2d22; border: 1px solid #294433; border-radius: 9px; font: 11px/1.55 Consolas, "Cascadia Code", monospace; resize: vertical; tab-size: 2; }
+.latex-editor textarea:focus { outline: 3px solid rgb(57 119 86 / 22%); outline-offset: 2px; }
+.latex-editor .btn { justify-self: start; min-height: 38px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (max-width: 1100px) {
+  .resume-builder-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .resume-paper { padding: .5in; }
+}
+@media (max-width: 900px) {
+  .resume-builder-layout { grid-template-columns: 1fr; }
+  .resume-paper { width: min(100%, 8.5in); }
+  .resume-tools { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 620px) {
+  .resume-toolbar { align-items: flex-start; }
+  .resume-toolbar-actions { width: 100%; }
+  .resume-toolbar-actions .btn { flex: 1; }
+  .resume-paper { min-height: 0; padding: 28px 22px; }
+  .resume-tools { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: letter portrait; margin: .45in; }
+  .app-shell:has(.resume-paper) .main { max-width: none; }
+  .resume-builder-layout { display: block; width: 100%; }
+  html, body, .page-shell { display: block !important; width: auto; height: auto; min-height: 0 !important; margin: 0; padding: 0 !important; background: #fff !important; }
+  .resume-paper { display: block; width: 100%; min-height: 0; margin: 0; padding: 0; font-size: 11pt; line-height: 1.35; }
+  .resume-paper-header { padding-bottom: 12pt; }
+  .resume-paper-header h2 { font-size: 24pt; }
+  .resume-paper-header > p { font-size: 10pt; }
+  .resume-contact { gap: 4pt 12pt; font-size: 9pt; }
+  .resume-paper section { margin-top: 11pt; break-inside: avoid; }
+  .resume-paper section h3 { margin-bottom: 5pt; font-size: 10pt; }
+  .resume-paper section p, .resume-entry { font-size: 9.5pt; line-height: 1.35; }
+  .resume-entry a { font-size: 9pt; }
+}
+
 .portfolio-hero {
   position: relative;
   display: grid;
@@ -364,7 +499,7 @@
   box-shadow: 0 16px 40px rgb(23 37 30 / 16%);
 }
 .portfolio-add .btn { margin-top: 14px; }
-.portfolio-bottom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-bottom: 30px; }
+.portfolio-bottom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; padding-bottom: 30px; }
 .portfolio-panel { min-width: 0; padding: 22px; background: #fff; border: 1px solid #e6ebe4; border-radius: 15px; box-shadow: 0 3px 12px rgb(38 58 43 / 4%); }
 .portfolio-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .portfolio-panel-head .eyebrow { margin: 0 0 5px; color: #66836b; font-size: 9px; letter-spacing: 1.3px; }

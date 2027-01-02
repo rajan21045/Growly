@@ -1,7 +1,7 @@
 {% extends "app_base.html" %}
 {% load static %}
 {% block title %}{{ certification.title }} certificate | Growly{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270102-2">{% endblock %}
 {% block page %}
   <div class="certificate-actions no-print"><a class="back-link" href="{% url 'skillprofile:profile' %}"> My profile</a><button class="btn btn-primary" type="button" onclick="window.print()">Download / print certificate</button></div>
   <article class="earned-certificate">

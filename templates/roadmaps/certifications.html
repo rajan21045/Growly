@@ -1,20 +1,17 @@
 {% extends "app_base.html" %}
 {% load static %}
 {% block title %}Skill certifications | Growly{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270101-4">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/roadmaps.css' %}?v=20270102-2">{% endblock %}
 {% block page %}
-  <header class="topbar resource-heading"><div><p class="eyebrow">FREE · TIMED · SKILL-BASED</p><h1>Skill certifications</h1><p class="meta">Prove what you know with a short, timed assessment. Pass to earn a printable Growly certificate.</p></div><span class="cert-earned-count">{{ earned_count }} earned</span></header>
+  <header class="topbar resource-heading cert-page-heading"><div><p class="eyebrow">FREE · TIMED · SKILL-BASED</p><h1>Skill certifications</h1><p class="meta">Prove what you know with a short, timed assessment. Pass to earn a printable Growly certificate.</p></div><span class="cert-earned-count">{{ earned_count }} earned</span></header>
   <div class="cert-how-it-works"><strong>How it works</strong><span>Choose a skill</span><b>→</b><span>Check the time and topics</span><b>→</b><span>Pass and get certified</span></div>
-  <section class="certification-grid" aria-label="Available skill certifications">
-    {% for item in certifications %}
-      <article class="card certification-card">
-        <div class="cert-card-top"><span class="cert-skill-icon">{{ item.skill|slice:":1"|upper }}</span><span class="cert-free-tag">FREE</span></div>
-        <p class="eyebrow">{{ item.skill }} SKILL CHECK</p><h2>{{ item.title }}</h2><p>{{ item.description }}</p>
-        <div class="cert-facts"><span>◷ {{ item.duration_minutes }} min</span><span>{{ item.question_count }} questions</span><span>{{ item.topics|length }} topics</span></div>
-        {% if item.latest.passed %}<span class="cert-earned-tag">✓ Certified · {{ item.latest.score }}%</span>{% elif item.latest.completed_at %}<span class="cert-retry-tag">Previous score {{ item.latest.score }}%</span>{% endif %}
-        {% if item.latest.passed %}<div class="cert-card-actions"><a class="btn btn-primary" href="{% url 'roadmaps:certificate' item.latest.certificate_code %}">View certificate</a><a class="cert-retake-link" href="{% url 'roadmaps:certification_detail' item.key %}">Retake assessment</a></div>{% else %}<a class="btn btn-primary" href="{% url 'roadmaps:certification_detail' item.key %}">View assessment</a>{% endif %}
-      </article>
-    {% endfor %}
-  </section>
+  {% if earned_count %}<section class="cert-library-section cert-earned-section"><div class="cert-section-heading"><div><p class="eyebrow">YOUR ACHIEVEMENTS</p><h2>Completed certifications</h2><p>Celebrate your progress and revisit your certificates whenever you need them.</p></div><span>{{ earned_count }} earned</span></div><div class="certification-grid" aria-label="Completed certifications">
+    {% for item in certifications %}{% if item.latest.passed %}<article class="card certification-card cert-completed-card"><div class="cert-card-top"><span class="cert-skill-icon">{{ item.skill|slice:":1"|upper }}</span><span class="cert-complete-pill">✓ Earned</span></div><p class="eyebrow">{{ item.skill }} SKILL CHECK</p><h3>{{ item.title }}</h3><p>{{ item.description }}</p><div class="cert-completion-summary"><span><strong>{{ item.latest.score }}%</strong>score</span><span><strong>{{ item.latest.completed_at|date:"M j, Y" }}</strong>completed</span></div><a class="btn btn-primary" href="{% url 'roadmaps:certificate' item.latest.certificate_code %}">Open certificate <span aria-hidden="true">↗</span></a></article>{% endif %}{% endfor %}
+  </div></section>{% endif %}
+  <section class="cert-library-section"><div class="cert-section-heading"><div><p class="eyebrow">KEEP BUILDING</p><h2>Available assessments</h2><p>Pick a skill to see the topics, time limit, and passing score.</p></div></div>
+  {% if not available_count %}<div class="cert-all-earned"><span aria-hidden="true">✓</span><div><strong>You’ve completed every available assessment.</strong><p>New skill checks will show up here as they’re added. Your earned certificates stay above.</p></div></div>{% endif %}
+  <div class="certification-grid" aria-label="Available skill certifications">
+    {% for item in certifications %}{% if not item.latest.passed %}<article class="card certification-card"><div class="cert-card-top"><span class="cert-skill-icon">{{ item.skill|slice:":1"|upper }}</span><span class="cert-free-tag">FREE</span></div><p class="eyebrow">{{ item.skill }} SKILL CHECK</p><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="cert-facts"><span>◷ {{ item.duration_minutes }} min</span><span>{{ item.question_count }} questions</span><span>{{ item.topics|length }} topics</span></div>{% if item.latest.completed_at %}<span class="cert-retry-tag">Last attempt · {{ item.latest.score }}%</span>{% endif %}<a class="btn btn-primary" href="{% url 'roadmaps:certification_detail' item.key %}">Explore assessment</a></article>{% endif %}{% endfor %}
+  </div></section>
   <p class="cert-disclaimer">These are Growly learning assessments, not HackerRank certifications or third-party credentials. Your certificate is awarded by Growly when you pass.</p>
 {% endblock %}

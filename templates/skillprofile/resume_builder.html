@@ -1,20 +1,90 @@
 {% extends "app_base.html" %}
 {% load static %}
 {% block title %}Resume builder | Growly{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=7">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=9">{% endblock %}
 {% block page %}
-  <header class="resume-toolbar"><div><a class="resume-back" href="{% url 'skillprofile:profile' %}">← Back to profile</a><p class="eyebrow">YOUR WORK, CLEARLY PRESENTED</p><h1>Resume builder</h1><p>Build a concise developer resume from the details already on your Growly profile.</p></div><button class="btn btn-primary no-print" type="button" onclick="window.print()">Download / print PDF</button></header>
+  <header class="resume-toolbar"><div><p class="eyebrow">CAREER TOOLKIT · ATS-FRIENDLY</p><h1>Resume studio</h1><p>Build a clean, readable resume from your Growly profile, then refine the LaTeX source for a role.</p></div><div class="resume-toolbar-actions"><a class="btn btn-ghost no-print" href="{% url 'skillprofile:profile' %}">Edit profile details</a><button class="btn btn-primary no-print" type="button" onclick="window.print()">Download PDF</button></div></header>
   <div class="resume-builder-layout">
     <article class="resume-paper" aria-label="Resume preview">
       <header class="resume-paper-header"><h2>{{ request.user.get_full_name|default:request.user.email }}</h2><p>{{ profile.headline|default:"Developer" }}{% if profile.location %} · {{ profile.location }}{% endif %}</p><div class="resume-contact"><a href="mailto:{{ request.user.email }}">{{ request.user.email }}</a>{% if profile.github_url %}<a href="{{ profile.github_url }}">GitHub</a>{% endif %}{% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}">LinkedIn</a>{% endif %}{% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}">Portfolio</a>{% endif %}</div></header>
       {% if profile.bio %}<section><h3>Profile</h3><p>{{ profile.bio }}</p></section>{% endif %}
-      {% if profile.education %}<section><h3>Education</h3><p>{{ profile.education|linebreaksbr }}</p></section>{% endif %}
+      {% if educations or profile.education %}<section><h3>Education</h3>{% for item in educations %}<div class="resume-entry">{% if item.degree %}<strong>{{ item.degree }}</strong> · {% endif %}{{ item.institution }}{% if item.field_of_study %}<span>{{ item.field_of_study }}</span>{% endif %}<p>{% if item.start_date %}{{ item.start_date|date:"M Y" }} – {% if item.is_current %}Present{% elif item.end_date %}{{ item.end_date|date:"M Y" }}{% endif %}{% endif %}{% if item.score %} · {{ item.get_score_type_display }} {{ item.score }}{% endif %}</p>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>{% empty %}<p>{{ profile.education|linebreaksbr }}</p>{% endfor %}</section>{% endif %}
       {% if skills %}<section><h3>Skills</h3><p>{% for item in skills %}{{ item.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
       {% if experiences %}<section><h3>Work experience</h3>{% for item in experiences %}<div class="resume-entry"><div><strong>{{ item.title }}</strong> · {{ item.company }}{% if item.location %}, {{ item.location }}{% endif %}</div><span>{{ item.start_date|date:"M Y" }} – {% if item.is_current %}Present{% elif item.end_date %}{{ item.end_date|date:"M Y" }}{% endif %}</span>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</div>{% endfor %}</section>{% endif %}
       {% if projects %}<section><h3>Projects</h3>{% for item in projects|slice:":4" %}<div class="resume-entry"><strong>{{ item.title }}</strong>{% if item.tech %}<span> · {{ item.tech }}</span>{% endif %}{% if item.description %}<p>{{ item.description }}</p>{% endif %}{% if item.url %}<a href="{{ item.url }}">{{ item.url }}</a>{% endif %}</div>{% endfor %}</section>{% endif %}
       {% if earned_certifications or manual_certifications %}<section><h3>Certifications</h3>{% for item in earned_certifications %}<p>{{ item.certificate_name }} · Growly · {{ item.completed_at|date:"Y" }}</p>{% endfor %}{% for item in manual_certifications %}<p>{{ item.name }} · {{ item.issuer }} · {{ item.year }}</p>{% endfor %}</section>{% endif %}
-      {% if not profile.education and not skills and not experiences and not projects %}<div class="resume-empty no-print"><strong>Your resume preview is ready to fill.</strong><span>Add education, skills, experience, and projects to your profile, then come back here.</span><a href="{% url 'skillprofile:profile' %}">Edit profile details →</a></div>{% endif %}
+      {% if not educations and not profile.education and not skills and not experiences and not projects %}<div class="resume-empty no-print"><strong>Your resume preview is ready to fill.</strong><span>Add education, skills, experience, and projects to your profile, then come back here.</span><a href="{% url 'skillprofile:profile' %}">Edit profile details →</a></div>{% endif %}
     </article>
-    <aside class="resume-tips no-print"><p class="eyebrow">QUICK CHECK</p><h2>Make every line count</h2><ul><li>Keep it to one page, with education, skills, and projects near the top.</li><li>Choose 3–4 strong projects. Say what you built, which technologies you used, and link to GitHub or a live demo.</li><li>List only skills you can explain in an interview.</li><li>If you imported a file, check every section because imports can put text in the wrong place.</li></ul><a class="btn btn-ghost" href="{% url 'skillprofile:profile' %}">Update profile information</a><p class="resume-print-note">Use “Download / print PDF” and choose “Save as PDF” in your browser’s print dialog.</p></aside>
+    <aside class="resume-tools no-print">
+      <section class="resume-role-tool"><p class="eyebrow">TAILOR FOR A ROLE</p><h2>Job description match</h2><p>Compare your current resume text with a job post to spot useful keywords you may want to address accurately.</p><label class="sr-only" for="resume-job-description">Paste job description</label><textarea id="resume-job-description" data-job-description placeholder="Paste the role requirements here…"></textarea><button class="btn btn-ghost" type="button" data-analyze-resume>Check keyword coverage</button><div class="resume-keyword-results" data-keyword-results aria-live="polite"></div><small>Keyword coverage only—not an ATS score or hiring prediction.</small></section>
+      <section class="resume-tips"><p class="eyebrow">ROLE-READY CHECK</p><h2>Make each line count</h2><ul><li>Use standard headings: Experience, Projects, Education, and Skills.</li><li>Tailor skills and project language to the job description; keep every claim accurate.</li><li>Lead bullets with action verbs and include measurable impact when you have it.</li><li>Keep layout simple: one column, selectable text, no skill bars or decorative icons.</li></ul><p class="resume-ats-note"><strong>ATS note</strong> This layout uses a simple reading order and common headings. Always review the final PDF and tailor it to the role; no tool can guarantee a screening result.</p></section>
+      <section class="latex-editor"><div class="latex-editor-heading"><div><p class="eyebrow">POWER USER</p><h2>LaTeX source</h2></div><span data-latex-status>Saved in this browser</span></div><p>Edit and export the source as <code>.tex</code>. Compile it with your preferred LaTeX tool to create a PDF.</p><label class="sr-only" for="resume-latex-source">Resume LaTeX source</label><textarea id="resume-latex-source" spellcheck="false" data-latex-editor>\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}
+{\Large\textbf{ {{ request.user.get_full_name|default:request.user.email|escape }} }}\\
+{{ request.user.email|escape }}
+\end{center}
+\section*{Education}
+{% for item in educations %}{% if item.degree %}\textbf{ {{ item.degree|escape }} } --- {% endif %}{{ item.institution|escape }}{% if item.field_of_study %}, {{ item.field_of_study|escape }}{% endif %}{% if item.start_date %} ({{ item.start_date|date:"Y" }}--{% if item.is_current %}Present{% elif item.end_date %}{{ item.end_date|date:"Y" }}{% endif %}){% endif %}{% if item.score %} --- {{ item.get_score_type_display|escape }}: {{ item.score|escape }}{% endif %}{% if item.description %}\\{{ item.description|escape }}{% endif %}
+{% empty %}{{ profile.education|escape }}{% endfor %}
+\section*{Skills}
+{% for item in skills %}{{ item.name|escape }}{% if not forloop.last %}, {% endif %}{% endfor %}
+\section*{Experience}
+% Describe impact with action + scope + result.
+{% for item in experiences %}\textbf{ {{ item.title|escape }} } --- {{ item.company|escape }}{% if item.description %}\\{{ item.description|escape }}{% endif %}
+{% endfor %}\section*{Projects}
+{% for item in projects|slice:":4" %}\textbf{ {{ item.title|escape }} }{% if item.tech %} --- {{ item.tech|escape }}{% endif %}{% if item.description %}\\{{ item.description|escape }}{% endif %}
+{% endfor %}\end{document}</textarea><button class="btn btn-ghost" type="button" data-download-latex>Download .tex</button></section>
+    </aside>
   </div>
+  <script>
+    (function () {
+      var editor = document.querySelector('[data-latex-editor]');
+      var status = document.querySelector('[data-latex-status]');
+      var download = document.querySelector('[data-download-latex]');
+      var jobDescription = document.querySelector('[data-job-description]');
+      var analyze = document.querySelector('[data-analyze-resume]');
+      var results = document.querySelector('[data-keyword-results]');
+      if (!editor) return;
+      var key = 'growly-resume-latex-v1';
+      try { var saved = localStorage.getItem(key); if (saved) editor.value = saved; } catch (error) {}
+      editor.addEventListener('input', function () {
+        try { localStorage.setItem(key, editor.value); if (status) status.textContent = 'Saved just now'; } catch (error) { if (status) status.textContent = 'Browser storage unavailable'; }
+      });
+      if (download) download.addEventListener('click', function () {
+        var blob = new Blob([editor.value], { type: 'application/x-tex;charset=utf-8' });
+        var url = URL.createObjectURL(blob); var link = document.createElement('a');
+        link.href = url; link.download = 'growly-resume.tex'; link.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      if (jobDescription) {
+        try { jobDescription.value = localStorage.getItem('growly-resume-job-description-v1') || ''; } catch (error) {}
+        jobDescription.addEventListener('input', function () { try { localStorage.setItem('growly-resume-job-description-v1', jobDescription.value); } catch (error) {} });
+      }
+      if (analyze) analyze.addEventListener('click', function () {
+        var stop = new Set('about after again also and are been being both but can could each for from had has have how into its may more most not our out per she should some such than that the their them then there these they this those through under until use using was were what when where which while who will with within would you your'.split(' '));
+        var roleText = jobDescription.value.toLowerCase();
+        var resumeText = document.querySelector('.resume-paper').innerText.toLowerCase();
+        var words = roleText.match(/[a-z][a-z0-9+#.\/-]{2,}/g) || [];
+        var counts = new Map(); words.forEach(function (word) { if (!stop.has(word)) counts.set(word, (counts.get(word) || 0) + 1); });
+        var terms = Array.from(counts.keys()).sort(function (a, b) { return counts.get(b) - counts.get(a); }).slice(0, 18);
+        var present = terms.filter(function (word) { return resumeText.includes(word); });
+        var missing = terms.filter(function (word) { return !resumeText.includes(word); });
+        results.replaceChildren();
+        if (!terms.length) { results.textContent = 'Paste a job description with role requirements to see keyword coverage.'; return; }
+        var summary = document.createElement('p'); summary.className = 'resume-keyword-summary'; summary.textContent = present.length + ' of ' + terms.length + ' frequent role terms appear in your current resume.'; results.appendChild(summary);
+        [[ 'Already present', present ], [ 'Review these terms', missing ]].forEach(function (group) {
+          if (!group[1].length) return;
+          var block = document.createElement('div'); block.className = 'resume-keyword-group';
+          var label = document.createElement('strong'); label.textContent = group[0]; block.appendChild(label);
+          var chips = document.createElement('div'); chips.className = 'resume-keyword-chips';
+          group[1].forEach(function (term) { var chip = document.createElement('span'); chip.textContent = term; chips.appendChild(chip); });
+          block.appendChild(chips); results.appendChild(block);
+        });
+      });
+    })();
+  </script>
 {% endblock %}

@@ -4,7 +4,7 @@
 
 {% block extra_head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'css/skillprofile.css' %}?v=9">
 {% endblock %}
 
 {% block page %}
@@ -54,7 +54,6 @@
 
     <div class="portfolio-actions">
       <a class="portfolio-primary" href="{% url 'internships:browse' %}">Find internships</a>
-      <a class="portfolio-secondary" href="{% url 'skillprofile:resume' %}">Resume builder</a>
       <a class="portfolio-secondary" href="mailto:{{ request.user.email }}">Email</a>
       <a class="portfolio-secondary" href="{% url 'accounts:dashboard' %}">Dashboard</a>
       <details class="portfolio-edit" {% if profile_form.errors %}open{% endif %}>
@@ -150,6 +149,20 @@
         </div>
       {% endfor %}
     </div>
+  </section>
+
+  <section class="portfolio-education" aria-labelledby="education-title">
+    <div class="portfolio-section-head">
+      <div><p class="eyebrow">YOUR ACADEMIC JOURNEY</p><h2 id="education-title">Education</h2></div>
+      <button class="education-add-button" type="button" data-open-education>+ Add education</button>
+    </div>
+    {% if profile.education and not educations %}<p class="education-legacy-note">Your previous education note is preserved below. Add a structured entry to organize it with dates and details.</p><article class="education-entry education-legacy-entry"><span class="education-school-mark" aria-hidden="true">▦</span><div class="education-entry-copy"><h3>{{ profile.education|linebreaksbr }}</h3><p>Previously saved education details</p></div></article>{% endif %}
+    <div class="education-list">
+      {% for item in educations %}
+        <article class="education-entry"><span class="education-school-mark" aria-hidden="true">▦</span><div class="education-entry-copy"><h3>{{ item.institution }}</h3><p class="education-entry-meta">{% if item.degree %}{{ item.degree }}{% endif %}{% if item.field_of_study %}{% if item.degree %} · {% endif %}{{ item.field_of_study }}{% endif %}{% if item.start_date %} <span>·</span> {{ item.start_date|date:"F Y" }} – {% if item.is_current %}Present{% elif item.end_date %}{{ item.end_date|date:"F Y" }}{% else %}In progress{% endif %}{% endif %}{% if item.score %} <span>·</span> {{ item.get_score_type_display }}: {{ item.score }}{% endif %}</p>{% if item.location %}<p class="education-entry-location">{{ item.location }}</p>{% endif %}{% if item.description %}<p class="education-entry-description">{{ item.description|linebreaksbr }}</p>{% endif %}</div><details class="education-edit" {% if editing_education == item.pk %}open{% endif %}><summary aria-label="Edit {{ item.institution }}" title="Edit education">✎</summary><form method="post" action="{% url 'skillprofile:edit_education' item.pk %}">{% csrf_token %}<div class="education-form-grid">{% for field in item.edit_form %}<div class="education-form-field{% if field.name == 'description' %} education-form-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div><button class="btn btn-primary btn-small" type="submit">Save changes</button></form></details><form class="education-delete" method="post" action="{% url 'skillprofile:delete_education' item.pk %}">{% csrf_token %}<button type="submit" aria-label="Remove {{ item.institution }}" title="Remove education">×</button></form></article>
+      {% empty %}{% if not profile.education %}<div class="education-empty"><span aria-hidden="true">⌂</span><strong>Add your education</strong><p>Show schools, degrees, dates, and academic highlights here.</p></div>{% endif %}{% endfor %}
+    </div>
+    <dialog class="education-dialog" data-education-dialog {% if education_form.errors %}data-open-on-load{% endif %}><form method="post" action="{% url 'skillprofile:add_education' %}">{% csrf_token %}<div class="education-dialog-heading"><div><p class="eyebrow">ACADEMIC BACKGROUND</p><h3>Add education</h3></div><button type="button" class="education-dialog-close" data-close-education aria-label="Close">×</button></div><div class="education-form-grid">{% for field in education_form %}<div class="education-form-field{% if field.name == 'description' %} education-form-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}</div>{% if education_form.non_field_errors %}<p class="field-error">{{ education_form.non_field_errors }}</p>{% endif %}<div class="education-dialog-actions"><button class="btn btn-ghost" type="button" data-close-education>Cancel</button><button class="btn btn-primary" type="submit">Save education</button></div></form></dialog>
   </section>
 
   <section class="portfolio-work-experience" aria-labelledby="experience-title">
@@ -252,4 +265,14 @@
       </details>
     </section>
   </div>
+  <script>
+    (function () {
+      var dialog = document.querySelector('[data-education-dialog]');
+      if (!dialog) return;
+      document.querySelectorAll('[data-open-education]').forEach(function (button) { button.addEventListener('click', function () { dialog.showModal(); }); });
+      dialog.querySelectorAll('[data-close-education]').forEach(function (button) { button.addEventListener('click', function () { dialog.close(); }); });
+      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      if (dialog.hasAttribute('data-open-on-load')) dialog.showModal();
+    })();
+  </script>
 {% endblock %}

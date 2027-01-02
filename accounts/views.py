@@ -15,7 +15,8 @@ from django.views.decorators.http import require_POST
 
 from internships.models import Application, Company, Internship, Interview
 from roadmaps.content import ROADMAPS, calculate_roadmap_progress
-from roadmaps.models import RoadmapProgress
+from roadmaps.certifications import CERTIFICATIONS
+from roadmaps.models import RoadmapProgress, SkillCertificationAttempt
 from skillprofile.models import Skill
 
 from .forms import EmailAuthenticationForm, RegistrationForm
@@ -231,6 +232,29 @@ def student_context(user, profile):
             "percent": stats["percent"],
         }
 
+    verified_skills = [
+        {"name": skill.name, "score": skill.verified_score, "verified": True, "source": "Assessment"}
+        for skill in Skill.objects.filter(student=user, verified_score__isnull=False).order_by("-verified_score")
+    ]
+    verified_names = {_normalize_skill(skill["name"]) for skill in verified_skills}
+    seen_certifications = set()
+    for attempt in SkillCertificationAttempt.objects.filter(student=user, passed=True).order_by("-completed_at", "-started_at"):
+        if attempt.certification_key in seen_certifications:
+            continue
+        seen_certifications.add(attempt.certification_key)
+        certification = CERTIFICATIONS.get(attempt.certification_key)
+        skill_name = certification["skill"] if certification else attempt.certificate_name
+        if _normalize_skill(skill_name) in verified_names:
+            continue
+        verified_names.add(_normalize_skill(skill_name))
+        verified_skills.append({
+            "name": skill_name,
+            "score": attempt.score,
+            "verified": True,
+            "source": "Growly certification",
+            "certificate_code": attempt.certificate_code,
+        })
+
     return {
         "stats": [
             {"label": "Applications", "value": applications.count(), "hint": "Total submitted"},
@@ -260,14 +284,7 @@ def student_context(user, profile):
             }
             for a in applications[:10]
         ],
-        "skills": [
-            {
-                "name": skill.name,
-                "score": skill.verified_score,
-                "verified": skill.is_verified,
-            }
-            for skill in Skill.objects.filter(student=user, verified_score__isnull=False).order_by("-verified_score")
-        ],
+        "skills": verified_skills,
     }
 
 
